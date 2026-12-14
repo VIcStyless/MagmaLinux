@@ -1,0 +1,5 @@
+---
+type:       "job"
+name:       "magmasetup"
+interface:  "python"
+script:     "main.py"

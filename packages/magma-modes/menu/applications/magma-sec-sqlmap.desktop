@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SQLMap
+Comment=Automatic SQL injection
+Icon=utilities-terminal
+TryExec=sqlmap
+Exec=magma-tool-launch "sqlmap -h"
+Terminal=false
+Categories=X-Magma-Sec-web;

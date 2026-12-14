@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# magma-windows — run Windows programs on Magma Linux (Wine / Proton).
+set -euo pipefail
+if [[ -t 1 ]]; then O=$'\e[38;2;255;106;0m' B=$'\e[1m' N=$'\e[0m'; else O='' B='' N=''; fi
+info() { echo "${O}::${N} $*"; }
+die() { echo "magma-windows: $*" >&2; exit 1; }
+PREFIXES=${MAGMA_WINE_PREFIXES:-$HOME/.local/share/magma/wine}
+prefix_path() { echo "$PREFIXES/${1:-default}"; }
+
+usage() {
+    cat <<USAGE
+${B}magma-windows${N} — Windows programs on Magma Linux
+
+  ${O}run${N} <file.exe|.msi> [args]   run with Wine (double-clicking an .exe does the same)
+  ${O}proton${N} <file.exe> [args]     run with Proton through umu (best for games)
+  ${O}setup${N} [prefix]               create a prefix with core fonts + VC++ runtimes
+  ${O}tricks${N} <verbs...>            winetricks in the current prefix (e.g. dotnet48)
+  ${O}config${N}                       Wine settings (winecfg)
+  ${O}prefixes${N}                     list prefixes
+
+  Use a separate prefix per app with: MAGMA_PREFIX=work magma-windows run app.exe
+USAGE
+}
+
+cmd=${1:-help}
+shift || true
+case $cmd in
+    -h | --help | help) usage; exit 0 ;;
+esac
+command -v wine >/dev/null || die "Wine is not installed — run: sudo magma-mode enable compat"
+
+export WINEPREFIX
+WINEPREFIX=$(prefix_path "${MAGMA_PREFIX:-default}")
+mkdir -p "$PREFIXES"
+
+case $cmd in
+    run)
+        f=${1:?usage: magma-windows run <file.exe>}
+        shift
+        [[ -f $f ]] || die "no such file: $f"
+        if [[ ! -d $WINEPREFIX ]]; then
+            info "creating Wine prefix $WINEPREFIX"
+            wineboot -u >/dev/null 2>&1
+        fi
+        case ${f,,} in
+            *.msi) exec wine msiexec /i "$f" "$@" ;;
+            *) exec wine "$f" "$@" ;;
+        esac
+        ;;
+    proton)
+        f=${1:?usage: magma-windows proton <file.exe>}
+        shift
+        command -v umu-run >/dev/null || die "umu-launcher is not installed"
+        export GAMEID=${GAMEID:-umu-default} PROTONPATH=${PROTONPATH:-GE-Proton}
+        exec umu-run "$f" "$@"
+        ;;
+    setup)
+        if [[ -n ${1:-} ]]; then WINEPREFIX=$(prefix_path "$1"); fi
+        info "preparing Wine prefix $WINEPREFIX"
+        wineboot -u >/dev/null 2>&1
+        winetricks -q corefonts vcrun2022 || true
+        info "${B}ready.${N} Run programs with: magma-windows run setup.exe"
+        ;;
+    tricks) exec winetricks "$@" ;;
+    config) exec winecfg ;;
+    prefixes) ls -1 "$PREFIXES" 2>/dev/null || true ;;
+    *) usage; exit 2 ;;
+esac

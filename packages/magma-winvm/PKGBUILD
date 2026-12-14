@@ -1,0 +1,14 @@
+# Maintainer: Magma Linux
+pkgname=magma-winvm
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Magma Linux: Windows 10 LTSC in QEMU/KVM with unattended optimized install and GPU passthrough (VFIO)"
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('python' 'pciutils' 'magma-opsec')
+optdepends=('qemu-desktop' 'libvirt' 'virt-install' 'virt-viewer' 'virt-manager' 'edk2-ovmf' 'libisoburn')
+
+package() {
+    install -Dm755 "$startdir/magma-winvm.py" "$pkgdir/usr/bin/magma-winvm"
+    install -Dm644 "$startdir/magma-winvm.desktop" "$pkgdir/usr/share/applications/magma-winvm.desktop"
+}

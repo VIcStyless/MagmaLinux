@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hydra
+Comment=Online login brute forcer
+Icon=utilities-terminal
+TryExec=hydra
+Exec=magma-tool-launch "hydra -h"
+Terminal=false
+Categories=X-Magma-Sec-pass;

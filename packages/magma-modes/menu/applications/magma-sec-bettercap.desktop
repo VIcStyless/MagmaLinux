@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Bettercap
+Comment=Network attack & monitoring
+Icon=utilities-terminal
+TryExec=bettercap
+Exec=magma-tool-launch "sudo bettercap"
+Terminal=false
+Categories=X-Magma-Sec-sniff;

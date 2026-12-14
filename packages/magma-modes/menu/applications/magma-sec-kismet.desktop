@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Kismet
+Comment=Wireless network detector
+Icon=utilities-terminal
+TryExec=kismet
+Exec=magma-tool-launch "kismet --help"
+Terminal=false
+Categories=X-Magma-Sec-wireless;

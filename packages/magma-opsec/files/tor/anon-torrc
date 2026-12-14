@@ -1,0 +1,10 @@
+# Tor instance used by `magma-opsec anon on` (system-wide transparent proxy).
+# Separate from the stock tor.service so both can coexist.
+DataDirectory /var/lib/magma-tor
+SocksPort 127.0.0.1:9052 IsolateDestAddr
+TransPort 127.0.0.1:9040 IsolateClientAddr IsolateClientProtocol IsolateDestAddr IsolateDestPort
+DNSPort 127.0.0.1:5353
+VirtualAddrNetworkIPv4 10.192.0.0/10
+AutomapHostsOnResolve 1
+AutomapHostsSuffixes .onion,.exit
+Log notice stdout

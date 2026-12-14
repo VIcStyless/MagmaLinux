@@ -1,0 +1,15 @@
+# Maintainer: Magma Linux
+pkgname=magma-compat
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Magma Linux: run Android (Waydroid) and Windows (Wine/Proton) apps"
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('bash' 'magma-modes')
+optdepends=('waydroid: Android apps' 'python-pyclip: Android clipboard sharing'
+            'wine-staging: Windows apps' 'winetricks: Windows runtimes' 'umu-launcher: Proton')
+
+package() {
+    install -Dm755 -t "$pkgdir/usr/bin" "$startdir/bin/magma-android" "$startdir/bin/magma-windows"
+    install -Dm644 -t "$pkgdir/usr/share/applications" "$startdir"/applications/*.desktop
+}

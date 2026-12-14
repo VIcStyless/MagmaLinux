@@ -1,0 +1,24 @@
+# Maintainer: Magma Linux
+pkgname=magma-hyprland
+pkgver=1.0.0
+pkgrel=3
+pkgdesc="Magma Linux Hyprland desktop: Lua config, waybar, rofi, mako, kitty, hyprlock"
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('magma-branding')
+optdepends=('hyprland' 'waybar' 'rofi' 'mako' 'kitty' 'swaybg' 'hyprlock' 'hypridle'
+            'hyprpolkitagent' 'cliphist' 'grim' 'slurp' 'wl-clipboard' 'libnotify'
+            'brightnessctl' 'playerctl' 'network-manager-applet' 'pavucontrol')
+backup=('etc/magma/hyprland/overrides.lua')
+
+package() {
+    local f="$startdir"
+    install -Dm755 -t "$pkgdir/usr/bin" "$f"/bin/*
+    install -Dm644 "$f/etc/overrides.lua" "$pkgdir/etc/magma/hyprland/overrides.lua"
+    local d
+    for d in hypr waybar rofi mako kitty; do
+        install -dm755 "$pkgdir/usr/share/magma/hyprland/config/$d" "$pkgdir/etc/skel/.config/$d"
+        cp -r "$f/config/$d/." "$pkgdir/usr/share/magma/hyprland/config/$d/"
+        cp -r "$f/config/$d/." "$pkgdir/etc/skel/.config/$d/"
+    done
+}

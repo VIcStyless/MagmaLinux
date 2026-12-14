@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Windows Apps Setup
+Comment=Prepare Wine with fonts and Visual C++ runtimes
+Exec=magma-tool-launch "magma-windows setup"
+Icon=wine
+TryExec=wine
+Terminal=false
+Categories=System;Emulator;
+Keywords=windows;exe;wine;

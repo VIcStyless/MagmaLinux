@@ -1,0 +1,6 @@
+// Live medium only: the live user may administer the system without a password.
+polkit.addRule(function(action, subject) {
+    if (subject.user == "liveuser") {
+        return polkit.Result.YES;
+    }
+});

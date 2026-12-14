@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Whois
+Comment=Domain registration lookup
+Icon=utilities-terminal
+TryExec=whois
+Exec=magma-tool-launch "whois --help"
+Terminal=false
+Categories=X-Magma-Sec-info;

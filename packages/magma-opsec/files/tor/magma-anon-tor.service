@@ -1,0 +1,27 @@
+[Unit]
+Description=Magma anonymous mode: system-wide Tor
+Documentation=man:tor(1)
+After=network-online.target nss-lookup.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tor
+Group=tor
+ExecStart=/usr/bin/tor -f /usr/share/magma/opsec/anon-torrc --RunAsDaemon 0
+StateDirectory=magma-tor
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

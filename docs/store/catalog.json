@@ -1,0 +1,739 @@
+{
+ "version": 1,
+ "updated": "2026-12-14",
+ "categories": [
+  "Internet",
+  "Privacy",
+  "Office",
+  "Multimedia",
+  "Graphics",
+  "Games",
+  "Development",
+  "Security",
+  "Windows",
+  "Android",
+  "System"
+ ],
+ "apps": [
+  {
+   "id": "librewolf",
+   "name": "LibreWolf",
+   "category": "Internet",
+   "icon": "librewolf",
+   "summary": "Privacy-hardened Firefox fork \u2014 Magma's default browser",
+   "source": {
+    "type": "pacman",
+    "id": "librewolf"
+   },
+   "featured": true
+  },
+  {
+   "id": "torbrowser",
+   "name": "Tor Browser",
+   "category": "Privacy",
+   "icon": "torbrowser",
+   "summary": "Browse anonymously through the Tor network",
+   "source": {
+    "type": "pacman",
+    "id": "torbrowser-launcher"
+   },
+   "featured": true
+  },
+  {
+   "id": "firefox",
+   "name": "Firefox",
+   "category": "Internet",
+   "icon": "firefox",
+   "summary": "Mozilla's web browser (Magma ships privacy policies for it)",
+   "source": {
+    "type": "pacman",
+    "id": "firefox"
+   },
+   "featured": false
+  },
+  {
+   "id": "chromium",
+   "name": "Chromium",
+   "category": "Internet",
+   "icon": "chromium",
+   "summary": "Open-source browser behind Chrome",
+   "source": {
+    "type": "pacman",
+    "id": "chromium"
+   },
+   "featured": false
+  },
+  {
+   "id": "thunderbird",
+   "name": "Thunderbird",
+   "category": "Internet",
+   "icon": "thunderbird",
+   "summary": "Email, calendar and contacts",
+   "source": {
+    "type": "pacman",
+    "id": "thunderbird"
+   },
+   "featured": false
+  },
+  {
+   "id": "signal",
+   "name": "Signal",
+   "category": "Privacy",
+   "icon": "signal-desktop",
+   "summary": "End-to-end encrypted messenger",
+   "source": {
+    "type": "pacman",
+    "id": "signal-desktop"
+   },
+   "featured": true
+  },
+  {
+   "id": "element",
+   "name": "Element",
+   "category": "Privacy",
+   "icon": "element-desktop",
+   "summary": "Decentralised, encrypted chat (Matrix)",
+   "source": {
+    "type": "pacman",
+    "id": "element-desktop"
+   },
+   "featured": false
+  },
+  {
+   "id": "onionshare",
+   "name": "OnionShare",
+   "category": "Privacy",
+   "icon": "onionshare",
+   "summary": "Share files and chat anonymously over Tor",
+   "source": {
+    "type": "pacman",
+    "id": "onionshare"
+   },
+   "featured": false
+  },
+  {
+   "id": "keepassxc",
+   "name": "KeePassXC",
+   "category": "Privacy",
+   "icon": "keepassxc",
+   "summary": "Offline password manager",
+   "source": {
+    "type": "pacman",
+    "id": "keepassxc"
+   },
+   "featured": true
+  },
+  {
+   "id": "veracrypt",
+   "name": "VeraCrypt",
+   "category": "Privacy",
+   "icon": "veracrypt",
+   "summary": "Encrypted volumes and hidden containers",
+   "source": {
+    "type": "pacman",
+    "id": "veracrypt"
+   },
+   "featured": false
+  },
+  {
+   "id": "mat2",
+   "name": "Metadata Cleaner",
+   "category": "Privacy",
+   "icon": "metadatacleaner",
+   "summary": "Remove hidden metadata from files",
+   "source": {
+    "type": "flatpak",
+    "id": "fr.romainvigier.MetadataCleaner"
+   },
+   "featured": false
+  },
+  {
+   "id": "bleachbit",
+   "name": "BleachBit",
+   "category": "Privacy",
+   "icon": "bleachbit",
+   "summary": "Free disk space and wipe traces",
+   "source": {
+    "type": "pacman",
+    "id": "bleachbit"
+   },
+   "featured": false
+  },
+  {
+   "id": "qbittorrent",
+   "name": "qBittorrent",
+   "category": "Internet",
+   "icon": "qbittorrent",
+   "summary": "Ad-free BitTorrent client",
+   "source": {
+    "type": "pacman",
+    "id": "qbittorrent"
+   },
+   "featured": false
+  },
+  {
+   "id": "libreoffice",
+   "name": "LibreOffice",
+   "category": "Office",
+   "icon": "libreoffice-main",
+   "summary": "Documents, spreadsheets and presentations",
+   "source": {
+    "type": "pacman",
+    "id": "libreoffice-fresh"
+   },
+   "featured": true
+  },
+  {
+   "id": "onlyoffice",
+   "name": "ONLYOFFICE",
+   "category": "Office",
+   "icon": "onlyoffice-desktopeditors",
+   "summary": "Office suite with excellent MS Office compatibility",
+   "source": {
+    "type": "flatpak",
+    "id": "org.onlyoffice.desktopeditors"
+   },
+   "featured": false
+  },
+  {
+   "id": "obsidian",
+   "name": "Obsidian",
+   "category": "Office",
+   "icon": "obsidian",
+   "summary": "Markdown knowledge base",
+   "source": {
+    "type": "flatpak",
+    "id": "md.obsidian.Obsidian"
+   },
+   "featured": false
+  },
+  {
+   "id": "okular",
+   "name": "Okular",
+   "category": "Office",
+   "icon": "okular",
+   "summary": "Document and PDF viewer",
+   "source": {
+    "type": "pacman",
+    "id": "okular"
+   },
+   "featured": false
+  },
+  {
+   "id": "vlc",
+   "name": "VLC",
+   "category": "Multimedia",
+   "icon": "vlc",
+   "summary": "Plays every video and audio format",
+   "source": {
+    "type": "pacman",
+    "id": "vlc"
+   },
+   "featured": true
+  },
+  {
+   "id": "mpv",
+   "name": "mpv",
+   "category": "Multimedia",
+   "icon": "mpv",
+   "summary": "Minimal, powerful video player",
+   "source": {
+    "type": "pacman",
+    "id": "mpv"
+   },
+   "featured": false
+  },
+  {
+   "id": "spotify",
+   "name": "Spotify",
+   "category": "Multimedia",
+   "icon": "com.spotify.Client",
+   "summary": "Music streaming",
+   "source": {
+    "type": "flatpak",
+    "id": "com.spotify.Client"
+   },
+   "featured": false
+  },
+  {
+   "id": "obs",
+   "name": "OBS Studio",
+   "category": "Multimedia",
+   "icon": "com.obsproject.Studio",
+   "summary": "Recording and live streaming",
+   "source": {
+    "type": "pacman",
+    "id": "obs-studio"
+   },
+   "featured": true
+  },
+  {
+   "id": "kdenlive",
+   "name": "Kdenlive",
+   "category": "Multimedia",
+   "icon": "kdenlive",
+   "summary": "Video editor",
+   "source": {
+    "type": "pacman",
+    "id": "kdenlive"
+   },
+   "featured": false
+  },
+  {
+   "id": "gimp",
+   "name": "GIMP",
+   "category": "Graphics",
+   "icon": "gimp",
+   "summary": "Image editor",
+   "source": {
+    "type": "pacman",
+    "id": "gimp"
+   },
+   "featured": false
+  },
+  {
+   "id": "krita",
+   "name": "Krita",
+   "category": "Graphics",
+   "icon": "krita",
+   "summary": "Digital painting",
+   "source": {
+    "type": "pacman",
+    "id": "krita"
+   },
+   "featured": true
+  },
+  {
+   "id": "inkscape",
+   "name": "Inkscape",
+   "category": "Graphics",
+   "icon": "inkscape",
+   "summary": "Vector graphics",
+   "source": {
+    "type": "pacman",
+    "id": "inkscape"
+   },
+   "featured": false
+  },
+  {
+   "id": "blender",
+   "name": "Blender",
+   "category": "Graphics",
+   "icon": "blender",
+   "summary": "3D creation suite",
+   "source": {
+    "type": "pacman",
+    "id": "blender"
+   },
+   "featured": false
+  },
+  {
+   "id": "vesper",
+   "name": "Vesper Launcher",
+   "category": "Games",
+   "icon": "vesper",
+   "summary": "Minecraft launcher by VicStyles \u2014 tuned for Magma",
+   "source": {
+    "type": "pacman",
+    "id": "vesper-launcher"
+   },
+   "featured": true
+  },
+  {
+   "id": "steam",
+   "name": "Steam",
+   "category": "Games",
+   "icon": "steam",
+   "summary": "Valve's game store with Proton",
+   "source": {
+    "type": "pacman",
+    "id": "steam"
+   },
+   "featured": true
+  },
+  {
+   "id": "lutris",
+   "name": "Lutris",
+   "category": "Games",
+   "icon": "lutris",
+   "summary": "All your games in one place",
+   "source": {
+    "type": "pacman",
+    "id": "lutris"
+   },
+   "featured": false
+  },
+  {
+   "id": "heroic",
+   "name": "Heroic",
+   "category": "Games",
+   "icon": "heroic",
+   "summary": "Epic, GOG and Amazon games",
+   "source": {
+    "type": "pacman",
+    "id": "heroic-games-launcher"
+   },
+   "featured": false
+  },
+  {
+   "id": "prismlauncher",
+   "name": "Prism Launcher",
+   "category": "Games",
+   "icon": "org.prismlauncher.PrismLauncher",
+   "summary": "Alternative Minecraft launcher",
+   "source": {
+    "type": "pacman",
+    "id": "prismlauncher"
+   },
+   "featured": false
+  },
+  {
+   "id": "retroarch",
+   "name": "RetroArch",
+   "category": "Games",
+   "icon": "retroarch",
+   "summary": "Retro consoles emulator frontend",
+   "source": {
+    "type": "pacman",
+    "id": "retroarch"
+   },
+   "featured": false
+  },
+  {
+   "id": "discord",
+   "name": "Discord",
+   "category": "Internet",
+   "icon": "discord",
+   "summary": "Voice and text chat",
+   "source": {
+    "type": "pacman",
+    "id": "discord"
+   },
+   "featured": false
+  },
+  {
+   "id": "vscodium",
+   "name": "VSCodium",
+   "category": "Development",
+   "icon": "vscodium",
+   "summary": "VS Code without Microsoft telemetry",
+   "source": {
+    "type": "flatpak",
+    "id": "com.vscodium.codium"
+   },
+   "featured": true
+  },
+  {
+   "id": "kate",
+   "name": "Kate",
+   "category": "Development",
+   "icon": "kate",
+   "summary": "Advanced text editor",
+   "source": {
+    "type": "pacman",
+    "id": "kate"
+   },
+   "featured": false
+  },
+  {
+   "id": "git",
+   "name": "Git",
+   "category": "Development",
+   "icon": "git",
+   "summary": "Version control",
+   "source": {
+    "type": "pacman",
+    "id": "git"
+   },
+   "featured": false
+  },
+  {
+   "id": "docker",
+   "name": "Docker",
+   "category": "Development",
+   "icon": "docker",
+   "summary": "Containers",
+   "source": {
+    "type": "pacman",
+    "id": "docker"
+   },
+   "featured": false
+  },
+  {
+   "id": "podman",
+   "name": "Podman Desktop",
+   "category": "Development",
+   "icon": "io.podman_desktop.PodmanDesktop",
+   "summary": "Daemonless containers with a GUI",
+   "source": {
+    "type": "flatpak",
+    "id": "io.podman_desktop.PodmanDesktop"
+   },
+   "featured": false
+  },
+  {
+   "id": "burp",
+   "name": "Burp Suite Community",
+   "category": "Security",
+   "icon": "burpsuite",
+   "summary": "Web security testing proxy",
+   "source": {
+    "type": "flatpak",
+    "id": "com.portswigger.BurpSuiteCommunity"
+   },
+   "featured": false
+  },
+  {
+   "id": "wireshark",
+   "name": "Wireshark",
+   "category": "Security",
+   "icon": "org.wireshark.Wireshark",
+   "summary": "Network protocol analyzer",
+   "source": {
+    "type": "pacman",
+    "id": "wireshark-qt"
+   },
+   "featured": true
+  },
+  {
+   "id": "ghidra",
+   "name": "Ghidra",
+   "category": "Security",
+   "icon": "ghidra",
+   "summary": "Reverse engineering suite (NSA)",
+   "source": {
+    "type": "pacman",
+    "id": "ghidra"
+   },
+   "featured": false
+  },
+  {
+   "id": "metasploit",
+   "name": "Metasploit",
+   "category": "Security",
+   "icon": "utilities-terminal",
+   "summary": "Exploitation framework",
+   "source": {
+    "type": "pacman",
+    "id": "metasploit"
+   },
+   "featured": false
+  },
+  {
+   "id": "zap",
+   "name": "ZAP",
+   "category": "Security",
+   "icon": "zaproxy",
+   "summary": "OWASP web app scanner",
+   "source": {
+    "type": "pacman",
+    "id": "zaproxy"
+   },
+   "featured": false
+  },
+  {
+   "id": "cutter",
+   "name": "Cutter",
+   "category": "Security",
+   "icon": "re.rizin.cutter",
+   "summary": "Reverse engineering GUI (rizin)",
+   "source": {
+    "type": "pacman",
+    "id": "cutter"
+   },
+   "featured": false
+  },
+  {
+   "id": "wine",
+   "name": "Wine",
+   "category": "Windows",
+   "icon": "wine",
+   "summary": "Run Windows programs",
+   "source": {
+    "type": "pacman",
+    "id": "wine-staging"
+   },
+   "featured": true
+  },
+  {
+   "id": "bottles",
+   "name": "Bottles",
+   "category": "Windows",
+   "icon": "com.usebottles.bottles",
+   "summary": "Manage Windows apps in isolated bottles",
+   "source": {
+    "type": "flatpak",
+    "id": "com.usebottles.bottles"
+   },
+   "featured": false
+  },
+  {
+   "id": "protonup",
+   "name": "ProtonUp-Qt",
+   "category": "Windows",
+   "icon": "net.davidotek.pupgui2",
+   "summary": "Install Proton-GE and Wine-GE",
+   "source": {
+    "type": "pacman",
+    "id": "protonup-qt"
+   },
+   "featured": false
+  },
+  {
+   "id": "waydroid",
+   "name": "Waydroid",
+   "category": "Android",
+   "icon": "waydroid",
+   "summary": "Run a full Android system natively",
+   "source": {
+    "type": "pacman",
+    "id": "waydroid"
+   },
+   "featured": true
+  },
+  {
+   "id": "fdroid",
+   "name": "F-Droid",
+   "category": "Android",
+   "icon": "org.fdroid.fdroid",
+   "summary": "Free and open-source Android app store",
+   "source": {
+    "type": "android",
+    "id": "org.fdroid.fdroid"
+   },
+   "featured": true
+  },
+  {
+   "id": "newpipe",
+   "name": "NewPipe",
+   "category": "Android",
+   "icon": "org.schabi.newpipe",
+   "summary": "Lightweight YouTube client without ads or tracking",
+   "source": {
+    "type": "android",
+    "id": "org.schabi.newpipe"
+   },
+   "featured": true
+  },
+  {
+   "id": "aurora",
+   "name": "Aurora Store",
+   "category": "Android",
+   "icon": "com.aurora.store",
+   "summary": "Download Play Store apps anonymously",
+   "source": {
+    "type": "android",
+    "id": "com.aurora.store"
+   },
+   "featured": false
+  },
+  {
+   "id": "organicmaps",
+   "name": "Organic Maps",
+   "category": "Android",
+   "icon": "app.organicmaps",
+   "summary": "Offline maps with privacy",
+   "source": {
+    "type": "android",
+    "id": "app.organicmaps"
+   },
+   "featured": false
+  },
+  {
+   "id": "antennapod",
+   "name": "AntennaPod",
+   "category": "Android",
+   "icon": "de.danoeh.antennapod",
+   "summary": "Podcast player",
+   "source": {
+    "type": "android",
+    "id": "de.danoeh.antennapod"
+   },
+   "featured": false
+  },
+  {
+   "id": "timeshift",
+   "name": "Timeshift",
+   "category": "System",
+   "icon": "timeshift",
+   "summary": "System snapshots and restore",
+   "source": {
+    "type": "pacman",
+    "id": "timeshift"
+   },
+   "featured": false
+  },
+  {
+   "id": "btrfsassistant",
+   "name": "Btrfs Assistant",
+   "category": "System",
+   "icon": "btrfs-assistant",
+   "summary": "Manage Btrfs snapshots",
+   "source": {
+    "type": "pacman",
+    "id": "btrfs-assistant"
+   },
+   "featured": false
+  },
+  {
+   "id": "gparted",
+   "name": "GParted",
+   "category": "System",
+   "icon": "gparted",
+   "summary": "Partition editor",
+   "source": {
+    "type": "pacman",
+    "id": "gparted"
+   },
+   "featured": false
+  },
+  {
+   "id": "virtmanager",
+   "name": "Virtual Machine Manager",
+   "category": "System",
+   "icon": "virt-manager",
+   "summary": "QEMU/KVM virtual machines",
+   "source": {
+    "type": "pacman",
+    "id": "virt-manager"
+   },
+   "featured": false
+  },
+  {
+   "id": "btop",
+   "name": "btop",
+   "category": "System",
+   "icon": "utilities-system-monitor",
+   "summary": "Beautiful resource monitor",
+   "source": {
+    "type": "pacman",
+    "id": "btop"
+   },
+   "featured": false
+  },
+  {
+   "id": "syncthing",
+   "name": "Syncthing",
+   "category": "System",
+   "icon": "syncthing",
+   "summary": "Private peer-to-peer file sync",
+   "source": {
+    "type": "pacman",
+    "id": "syncthing"
+   },
+   "featured": false
+  },
+  {
+   "id": "flatseal",
+   "name": "Flatseal",
+   "category": "System",
+   "icon": "com.github.tchx84.Flatseal",
+   "summary": "Manage Flatpak permissions",
+   "source": {
+    "type": "flatpak",
+    "id": "com.github.tchx84.Flatseal"
+   },
+   "featured": false
+  }
+ ]
+}

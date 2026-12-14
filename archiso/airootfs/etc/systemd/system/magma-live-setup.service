@@ -1,0 +1,12 @@
+[Unit]
+Description=Magma Linux live session setup (live user, installer shortcut)
+Before=display-manager.service systemd-user-sessions.service
+After=systemd-sysusers.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/magma-live-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

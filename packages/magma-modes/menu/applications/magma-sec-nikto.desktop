@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nikto
+Comment=Web server scanner
+Icon=utilities-terminal
+TryExec=nikto
+Exec=magma-tool-launch "nikto -Help"
+Terminal=false
+Categories=X-Magma-Sec-vuln;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=The Sleuth Kit
+Comment=Disk image analysis
+Icon=utilities-terminal
+TryExec=fls
+Exec=magma-tool-launch "fls -V; mmls -V; echo; echo 'Tools: fls mmls icat fsstat tsk_recover — see man fls'"
+Terminal=false
+Categories=X-Magma-Sec-forensics;

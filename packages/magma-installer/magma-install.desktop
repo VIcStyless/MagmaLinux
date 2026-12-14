@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install Magma Linux
+GenericName=System Installer
+Comment=Install Magma Linux to this computer
+Exec=magma-install
+Icon=magma-logo
+Terminal=false
+Categories=System;
+Keywords=install;installer;calamares;magma;

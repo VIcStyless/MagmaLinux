@@ -1,0 +1,440 @@
+#!/usr/bin/env bash
+# magma-opsec — Magma Linux operational security control.
+set -euo pipefail
+
+CONF=/etc/magma/opsec.conf
+SHARE=/usr/share/magma/opsec
+LEVELS=(standard strict paranoid)
+
+# kernel parameters per level (each level includes the previous one)
+CMDLINE_standard="lsm=landlock,lockdown,yama,integrity,apparmor,bpf slab_nomerge page_alloc.shuffle=1 randomize_kstack_offset=on vsyscall=none debugfs=off"
+CMDLINE_strict="$CMDLINE_standard init_on_alloc=1 init_on_free=1 pti=on iommu.strict=1"
+CMDLINE_paranoid="$CMDLINE_strict mitigations=auto,nosmt lockdown=confidentiality"
+
+if [[ -t 1 ]]; then
+    O=$'\e[38;2;255;106;0m' G=$'\e[32m' R=$'\e[31m' Y=$'\e[33m' D=$'\e[2m' B=$'\e[1m' N=$'\e[0m'
+else
+    O='' G='' R='' Y='' D='' B='' N=''
+fi
+
+die() { echo "${R}magma-opsec:${N} $*" >&2; exit 1; }
+info() { echo "${O}::${N} $*"; }
+need_root() { ((EUID == 0)) || die "this command needs root — try: sudo magma-opsec $*"; }
+in_chroot() { systemd-detect-virt --quiet --chroot 2>/dev/null; }
+running() { ! in_chroot && [[ -d /run/systemd/system ]]; }
+
+get_level() {
+    local l=standard
+    [[ -f $CONF ]] && l=$(sed -n 's/^LEVEL=//p' "$CONF")
+    printf '%s' "${l:-standard}"
+}
+
+set_conf() { # key value
+    install -d -m 755 /etc/magma
+    touch "$CONF"
+    if grep -q "^$1=" "$CONF"; then sed -i "s|^$1=.*|$1=$2|" "$CONF"; else echo "$1=$2" >>"$CONF"; fi
+}
+
+usage() {
+    cat <<EOF
+${B}magma-opsec${N} — operational security for Magma Linux
+
+  ${O}status${N}                       overview of every protection
+  ${O}level${N} [standard|strict|paranoid|auto]
+                               show or change the hardening level
+  ${O}dns${N} [quad9|mullvad|cloudflare|isp]
+                               encrypted DNS provider (DNS-over-TLS)
+  ${O}anon${N} on|off|status [--new-mac]
+                               route ALL traffic through Tor (transparent proxy);
+                               non-Tor traffic, UDP and IPv6 are blocked
+  ${O}killswitch${N} on|off|status [--allow-lan] [--allow HOST[:PORT]]
+                               block everything that does not go through a VPN
+  ${O}mac${N} new                      reconnect networks with a fresh random MAC
+  ${O}firewall${N} on|off|status       inbound firewall (ufw, deny by default)
+
+Levels:
+  standard  baseline kernel/network hardening, random Wi-Fi MAC, opportunistic DoT
+  strict    + memory zeroing, random wired MAC, DoT required, no TCP timestamps
+  paranoid  + SMT off, kernel lockdown, RAM-only logs, Bluetooth off, ptrace admin-only
+EOF
+}
+
+# ------------------------------------------------------------------ levels
+
+write_level_files() {
+    local level=$1
+    install -d -m 755 /etc/sysctl.d /etc/NetworkManager/conf.d /etc/systemd/resolved.conf.d /etc/systemd/journald.conf.d
+
+    {
+        echo "# written by magma-opsec level $level"
+        if [[ $level != standard ]]; then
+            echo "net.ipv4.tcp_timestamps = 0"
+            echo "kernel.perf_event_paranoid = 3"
+        fi
+        if [[ $level == paranoid ]]; then
+            echo "kernel.yama.ptrace_scope = 2"
+            echo "kernel.sysrq = 0"
+            echo "net.ipv4.icmp_echo_ignore_all = 1"
+            echo "net.ipv6.icmp.echo_ignore_all = 1"
+        fi
+    } >/etc/sysctl.d/99-magma-level.conf
+
+    {
+        echo "# written by magma-opsec level $level"
+        if [[ $level != standard ]]; then
+            echo "[connection]"
+            echo "ethernet.cloned-mac-address=random"
+        fi
+    } >/etc/NetworkManager/conf.d/91-magma-level.conf
+
+    {
+        echo "# written by magma-opsec level $level"
+        echo "[Resolve]"
+        if [[ $level == standard ]]; then
+            echo "DNSOverTLS=opportunistic"
+        else
+            echo "DNSOverTLS=yes"
+        fi
+    } >/etc/systemd/resolved.conf.d/91-magma-level.conf
+
+    {
+        echo "# written by magma-opsec level $level"
+        echo "[Journal]"
+        if [[ $level == paranoid ]]; then echo "Storage=volatile"; else echo "Storage=auto"; fi
+    } >/etc/systemd/journald.conf.d/91-magma-level.conf
+
+    local var="CMDLINE_$level"
+    magma-cmdline set "${!var}" || echo "${Y}warning:${N} could not update kernel parameters" >&2
+
+    if [[ $level == paranoid ]]; then
+        systemctl disable bluetooth.service >/dev/null 2>&1 || true
+        if running; then
+            systemctl stop bluetooth.service 2>/dev/null || true
+            rfkill block bluetooth 2>/dev/null || true
+        fi
+    fi
+    return 0
+}
+
+reload_services() {
+    running || return 0
+    sysctl --system >/dev/null 2>&1 || true
+    systemctl try-restart systemd-resolved.service 2>/dev/null || true
+    systemctl try-reload-or-restart NetworkManager.service 2>/dev/null || true
+    systemctl try-restart systemd-journald.service 2>/dev/null || true
+}
+
+cmd_level() {
+    local want=${1:-}
+    if [[ -z $want ]]; then
+        echo "$(get_level)"
+        return
+    fi
+    need_root level "$want"
+    if [[ $want == auto ]]; then
+        # gaming wants every frame: keep the cheaper standard level there
+        if grep -qx gaming /etc/magma/modes/enabled 2>/dev/null; then want=standard; else want=strict; fi
+    fi
+    [[ " ${LEVELS[*]} " == *" $want "* ]] || die "unknown level '$want' (standard|strict|paranoid|auto)"
+    write_level_files "$want"
+    set_conf LEVEL "$want"
+    reload_services
+    info "OPSEC level set to ${B}$want${N}"
+    if ! in_chroot; then echo "   kernel parameter changes take effect after a reboot"; fi
+}
+
+# ------------------------------------------------------------------ dns
+
+cmd_dns() {
+    local p=${1:-}
+    local f=/etc/systemd/resolved.conf.d/92-magma-provider.conf
+    if [[ -z $p ]]; then
+        if [[ -f $f ]]; then sed -n 's/^# provider: //p' "$f"; else echo quad9; fi
+        return
+    fi
+    need_root dns "$p"
+    case $p in
+        quad9) rm -f "$f" ;;
+        mullvad)
+            printf '# provider: mullvad\n[Resolve]\nDNS=\nDNS=194.242.2.2#dns.mullvad.net 2a07:e340::2#dns.mullvad.net\n' >"$f" ;;
+        cloudflare)
+            printf '# provider: cloudflare\n[Resolve]\nDNS=\nDNS=1.1.1.1#cloudflare-dns.com 1.0.0.1#cloudflare-dns.com 2606:4700:4700::1111#cloudflare-dns.com\n' >"$f" ;;
+        isp)
+            printf '# provider: isp (unencrypted, from DHCP)\n[Resolve]\nDNS=\nDomains=\nDNSOverTLS=no\n' >"$f"
+            echo "${Y}warning:${N} your network operator will see every domain you visit" ;;
+        *) die "unknown provider '$p'" ;;
+    esac
+    if running; then systemctl try-restart systemd-resolved.service; fi
+    info "DNS provider: $p"
+}
+
+# ------------------------------------------------------------------ anon (Tor)
+
+ANON_DNS=/run/systemd/resolved.conf.d/99-magma-anon.conf
+
+anon_rules() {
+    cat <<'EOF'
+table inet magma_anon {
+    chain nat_out {
+        type nat hook output priority -100; policy accept;
+        meta skuid "tor" return
+        ip daddr 127.0.0.0/8 return
+        meta nfproto ipv4 udp dport 53 redirect to :5353
+        meta nfproto ipv4 meta l4proto tcp redirect to :9040
+    }
+    chain filter_out {
+        type filter hook output priority 0; policy drop;
+        oifname "lo" accept
+        # traffic redirected to Tor keeps its original output interface in
+        # this hook, so match the (rewritten) loopback destination instead
+        ip daddr 127.0.0.0/8 accept
+        ip6 daddr ::1 accept
+        meta skuid "tor" accept
+        reject with icmpx admin-prohibited
+    }
+}
+EOF
+}
+
+anon_active() { [[ -e /run/magma/anon ]] || nft list table inet magma_anon >/dev/null 2>&1; }
+
+cmd_anon() {
+    local action=${1:-status} newmac=0
+    [[ ${2:-} == --new-mac ]] && newmac=1
+    case $action in
+        on)
+            need_root anon on
+            id tor >/dev/null 2>&1 || die "the 'tor' package is not installed"
+            anon_active && { info "anonymous mode is already on"; return; }
+            if ((newmac)); then cmd_mac new; fi
+            info "starting Tor..."
+            systemctl start magma-anon-tor.service
+            # wait until Tor has its circuits
+            local i
+            for i in $(seq 1 90); do
+                journalctl -u magma-anon-tor.service --since "-3min" -o cat 2>/dev/null | grep -q 'Bootstrapped 100%' && break
+                sleep 1
+            done
+            anon_rules | nft -f -
+            install -d /run/systemd/resolved.conf.d
+            printf '[Resolve]\nDNS=127.0.0.1:5353\nDomains=~.\nDNSOverTLS=no\nDNSSEC=no\nFallbackDNS=\n' >"$ANON_DNS"
+            systemctl restart systemd-resolved.service
+            resolvectl flush-caches 2>/dev/null || true
+            install -d -m 755 /run/magma && touch /run/magma/anon
+            info "${G}anonymous mode ON${N} — all TCP and DNS now goes through Tor; UDP/IPv6 blocked"
+            echo "   tip: restart your browser so no old connections survive"
+            ;;
+        off)
+            need_root anon off
+            nft delete table inet magma_anon 2>/dev/null || true
+            rm -f "$ANON_DNS" /run/magma/anon
+            systemctl restart systemd-resolved.service 2>/dev/null || true
+            systemctl stop magma-anon-tor.service 2>/dev/null || true
+            info "anonymous mode ${B}OFF${N}"
+            ;;
+        status)
+            if anon_active; then
+                echo "anonymous mode: ${G}on${N}"
+                local r
+                r=$(curl -s --max-time 20 https://check.torproject.org/api/ip || true)
+                if [[ $r == *'"IsTor":true'* ]]; then echo "Tor check: ${G}traffic exits through Tor${N} $D$r$N"
+                else echo "Tor check: ${Y}could not confirm (Tor still bootstrapping?)${N}"; fi
+            else
+                echo "anonymous mode: off"
+            fi
+            ;;
+        *) die "usage: magma-opsec anon on|off|status [--new-mac]" ;;
+    esac
+}
+
+# ------------------------------------------------------------------ VPN kill switch
+
+ks_active() { [[ -e /run/magma/killswitch ]] || nft list table inet magma_killswitch >/dev/null 2>&1; }
+
+cmd_killswitch() {
+    local action=${1:-status}
+    shift || true
+    case $action in
+        on)
+            need_root killswitch on
+            local allow_lan=0 extra=() ep
+            if [[ ${1:-} == --restore ]]; then
+                shift
+                allow_lan=$(sed -n 's/^KILLSWITCH_LAN=//p' "$CONF" 2>/dev/null)
+                allow_lan=${allow_lan:-0}
+                read -r -a extra <<<"$(sed -n 's/^KILLSWITCH_ALLOW=//p' "$CONF" 2>/dev/null | tr -d '"')"
+            fi
+            while (($#)); do
+                case $1 in
+                    --allow-lan) allow_lan=1 ;;
+                    --allow) extra+=("$2"); shift ;;
+                esac
+                shift
+            done
+            # WireGuard endpoints must stay reachable outside the tunnel
+            if command -v wg >/dev/null; then
+                while read -r _ ep; do [[ $ep == "(none)" || -z $ep ]] || extra+=("$ep"); done < <(wg show all endpoints 2>/dev/null | awk '{print $1, $3}')
+            fi
+            if ((${#extra[@]})); then
+                mapfile -t extra < <(printf '%s\n' "${extra[@]}" | sed '/^$/d' | sort -u)
+            fi
+            {
+                echo "table inet magma_killswitch {"
+                echo "  chain out {"
+                echo "    type filter hook output priority 10; policy drop;"
+                echo "    oifname \"lo\" accept"
+                for i in 'wg*' 'tun*' 'tap*' 'ppp*' 'proton*' 'mullvad*' 'nordlynx' 'tailscale*'; do
+                    echo "    oifname \"$i\" accept"
+                done
+                echo "    meta mark 0xca6c accept"
+                echo "    udp sport 68 udp dport 67 accept"
+                echo "    udp sport 546 udp dport 547 accept"
+                if ((allow_lan)); then
+                    echo "    ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 } accept"
+                    echo "    ip6 daddr { fe80::/10, fc00::/7 } accept"
+                fi
+                for ep in "${extra[@]}"; do
+                    local host=${ep%:*} port=${ep##*:}
+                    [[ $ep == *:* && $port =~ ^[0-9]+$ ]] || { host=$ep; port=; }
+                    host=${host#[}; host=${host%]}
+                    local fam=ip; [[ $host == *:* ]] && fam=ip6
+                    if [[ -n $port ]]; then
+                        echo "    $fam daddr $host udp dport $port accept"
+                        echo "    $fam daddr $host tcp dport $port accept"
+                    else
+                        echo "    $fam daddr $host accept"
+                    fi
+                done
+                echo "    reject with icmpx admin-prohibited"
+                echo "  }"
+                echo "}"
+            } | { nft delete table inet magma_killswitch 2>/dev/null || true; nft -f -; }
+            set_conf KILLSWITCH on
+            set_conf KILLSWITCH_LAN "$allow_lan"
+            set_conf KILLSWITCH_ALLOW "\"${extra[*]}\""
+            install -d -m 755 /run/magma && touch /run/magma/killswitch
+            info "${G}kill switch ON${N} — only VPN interfaces can reach the internet"
+            if ((${#extra[@]})); then echo "   allowed VPN endpoints: ${extra[*]}"; fi
+            ;;
+        off)
+            need_root killswitch off
+            nft delete table inet magma_killswitch 2>/dev/null || true
+            rm -f /run/magma/killswitch
+            set_conf KILLSWITCH off
+            info "kill switch ${B}OFF${N}"
+            ;;
+        status) if ks_active; then echo "kill switch: ${G}on${N}"; else echo "kill switch: off"; fi ;;
+        *) die "usage: magma-opsec killswitch on|off|status [--allow-lan] [--allow HOST[:PORT]]" ;;
+    esac
+}
+
+# ------------------------------------------------------------------ MAC / firewall
+
+cmd_mac() {
+    [[ ${1:-} == new ]] || die "usage: magma-opsec mac new"
+    need_root mac new
+    local con
+    while IFS=: read -r con type; do
+        [[ $type == *wireless* || $type == *ethernet* ]] || continue
+        info "reconnecting '$con' with a new MAC"
+        nmcli connection down "$con" >/dev/null 2>&1 || true
+        nmcli connection modify "$con" 802-3-ethernet.cloned-mac-address random 2>/dev/null || true
+        nmcli connection up "$con" >/dev/null 2>&1 || echo "${Y}warning:${N} could not bring '$con' back up"
+    done < <(nmcli -t -f NAME,TYPE connection show --active)
+}
+
+cmd_firewall() {
+    case ${1:-status} in
+        on) need_root firewall on; ufw --force enable >/dev/null; systemctl enable --now ufw.service >/dev/null 2>&1; info "firewall on (incoming denied)" ;;
+        off) need_root firewall off; ufw --force disable >/dev/null; info "firewall ${Y}off${N}" ;;
+        status) if fw_on; then echo "firewall: ${G}on${N}"; else echo "firewall: ${R}off${N}"; fi ;;
+        *) die "usage: magma-opsec firewall on|off|status" ;;
+    esac
+}
+
+fw_on() { grep -q '^ENABLED=yes' /etc/ufw/ufw.conf 2>/dev/null && systemctl is-active --quiet ufw.service; }
+
+# ------------------------------------------------------------------ status
+
+line() { printf "  %-22s %s\n" "$1" "$2"; }
+ok() { echo "${G}●${N} $*"; }
+bad() { echo "${R}●${N} $*"; }
+meh() { echo "${Y}●${N} $*"; }
+
+cmd_status() {
+    set +e  # read-only report: a missing file must not abort it
+    local level
+    level=$(get_level)
+    echo "${O}${B}Magma OPSEC${N}  level: ${B}$level${N}"
+    echo
+    if fw_on; then line Firewall "$(ok 'on — incoming denied')"; else line Firewall "$(bad off)"; fi
+
+    local dotmode
+    dotmode=$(grep -h '^DNSOverTLS=' /etc/systemd/resolved.conf.d/*.conf /run/systemd/resolved.conf.d/*.conf 2>/dev/null | tail -1 | cut -d= -f2)
+    case $dotmode in
+        yes) line "Encrypted DNS" "$(ok "DNS-over-TLS required ($(cmd_dns))")" ;;
+        opportunistic) line "Encrypted DNS" "$(meh "DNS-over-TLS when available ($(cmd_dns))")" ;;
+        *) line "Encrypted DNS" "$(bad 'off')" ;;
+    esac
+
+    if grep -q 'wifi.cloned-mac-address=random' /etc/NetworkManager/conf.d/90-magma-privacy.conf 2>/dev/null; then
+        if grep -q 'ethernet.cloned-mac-address=random' /etc/NetworkManager/conf.d/91-magma-level.conf 2>/dev/null; then
+            line "MAC address" "$(ok 'random on every connection')"
+        else
+            line "MAC address" "$(ok 'random Wi-Fi, per-boot wired')"
+        fi
+    else
+        line "MAC address" "$(bad 'hardware MAC')"
+    fi
+
+    if anon_active; then line "Anonymous (Tor)" "$(ok 'on — all traffic through Tor')"; else line "Anonymous (Tor)" "off  ${D}(magma-opsec anon on)${N}"; fi
+    if ks_active; then line "VPN kill switch" "$(ok on)"; else line "VPN kill switch" "off  ${D}(magma-opsec killswitch on)${N}"; fi
+
+    if [[ $(cat /sys/module/apparmor/parameters/enabled 2>/dev/null) == Y ]]; then
+        line AppArmor "$(ok enabled)"
+    else
+        line AppArmor "$(meh 'not active (reboot after install)')"
+    fi
+    local want have=0 total=0 p
+    want="CMDLINE_$level"
+    for p in ${!want}; do
+        total=$((total + 1))
+        grep -qw -- "$p" /proc/cmdline && have=$((have + 1))
+    done
+    if ((have == total)); then line "Kernel hardening" "$(ok "$have/$total boot parameters active")"
+    else line "Kernel hardening" "$(meh "$have/$total boot parameters active (reboot pending?)")"; fi
+    if [[ -f /etc/systemd/coredump.conf.d/90-magma.conf ]]; then line "Core dumps" "$(ok disabled)"; else line "Core dumps" "$(meh 'system default')"; fi
+    line "Hostname" "$(hostname 2>/dev/null || cat /etc/hostname)  ${D}(not sent over DHCP)${N}"
+}
+
+cmd_summary() {
+    local s
+    s="$(get_level)"
+    fw_on && s+=" · firewall"
+    anon_active && s+=" · Tor"
+    ks_active && s+=" · killswitch"
+    echo "$s"
+}
+
+cmd_restore() {
+    # called at boot by magma-opsec-restore.service: re-arm a persistent kill switch
+    if [[ $(sed -n 's/^KILLSWITCH=//p' "$CONF" 2>/dev/null) == on ]]; then
+        cmd_killswitch on --restore
+    fi
+}
+
+cmd=${1:-status}
+shift || true
+case $cmd in
+    status) cmd_status ;;
+    restore) need_root restore; cmd_restore ;;
+    summary) cmd_summary ;;
+    level) cmd_level "$@" ;;
+    dns) cmd_dns "$@" ;;
+    anon) cmd_anon "$@" ;;
+    killswitch) cmd_killswitch "$@" ;;
+    mac) cmd_mac "$@" ;;
+    firewall) cmd_firewall "$@" ;;
+    -h | --help | help) usage ;;
+    *) usage; exit 2 ;;
+esac

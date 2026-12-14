@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=hcxdumptool
+Comment=Capture WPA handshakes/PMKID
+Icon=utilities-terminal
+TryExec=hcxdumptool
+Exec=magma-tool-launch "hcxdumptool -h"
+Terminal=false
+Categories=X-Magma-Sec-wireless;

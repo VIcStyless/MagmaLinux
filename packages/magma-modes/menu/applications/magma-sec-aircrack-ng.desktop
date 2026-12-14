@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Aircrack-ng
+Comment=Wi-Fi security auditing suite
+Icon=utilities-terminal
+TryExec=aircrack-ng
+Exec=magma-tool-launch "aircrack-ng --help"
+Terminal=false
+Categories=X-Magma-Sec-wireless;

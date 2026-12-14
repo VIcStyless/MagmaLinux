@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Android
+GenericName=Android apps
+Comment=Open the Android system (Waydroid)
+Exec=magma-android show
+Icon=waydroid
+TryExec=waydroid
+Terminal=false
+Categories=System;Emulator;
+Keywords=android;apk;waydroid;apps;

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Lynis
+Comment=Security auditing for this system
+Icon=utilities-terminal
+TryExec=lynis
+Exec=magma-tool-launch "lynis show commands"
+Terminal=false
+Categories=X-Magma-Sec-vuln;

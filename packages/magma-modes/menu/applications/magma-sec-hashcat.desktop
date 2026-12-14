@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Hashcat
+Comment=GPU password recovery
+Icon=utilities-terminal
+TryExec=hashcat
+Exec=magma-tool-launch "hashcat --help | less"
+Terminal=false
+Categories=X-Magma-Sec-pass;

@@ -1,0 +1,14 @@
+# Maintainer: Magma Linux
+pkgname=magma-base
+pkgver=1.0.0
+pkgrel=4
+pkgdesc="Magma Linux base system (meta package)"
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('magma-keyring' 'magma-branding' 'magma-opsec' 'magma-modes' 'magma-compat' 'magma-welcome' 'magma-hyprland' 'magma-terminal' 'magma-store' 'magma-winvm' 'vesper-launcher'
+         'zsh' 'zsh-autosuggestions' 'zsh-syntax-highlighting' 'fastfetch' 'sudo')
+
+package() {
+    install -Dm644 "$startdir/zshrc" "$pkgdir/etc/skel/.zshrc"
+    install -Dm644 "$startdir/../../README.md" "$pkgdir/usr/share/doc/magma/README.md"
+}

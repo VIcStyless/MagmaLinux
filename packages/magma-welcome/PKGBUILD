@@ -1,0 +1,14 @@
+# Maintainer: Magma Linux
+pkgname=magma-welcome
+pkgver=1.0.0
+pkgrel=2
+pkgdesc="Magma Linux welcome app: installer launcher, modes, privacy & security"
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('python' 'pyside6' 'polkit' 'magma-modes' 'magma-opsec' 'magma-branding' 'fastfetch')
+
+package() {
+    install -Dm755 "$startdir/magma-welcome.py" "$pkgdir/usr/bin/magma-welcome"
+    install -Dm644 "$startdir/magma-welcome.desktop" "$pkgdir/usr/share/applications/magma-welcome.desktop"
+    install -Dm644 "$startdir/magma-welcome-autostart.desktop" "$pkgdir/etc/xdg/autostart/magma-welcome.desktop"
+}

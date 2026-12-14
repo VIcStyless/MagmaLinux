@@ -1,0 +1,19 @@
+post_install() {
+    # inbound firewall on by default
+    if [ -f etc/ufw/ufw.conf ]; then
+        sed -i 's/^ENABLED=.*/ENABLED=yes/' etc/ufw/ufw.conf
+    fi
+    systemctl enable ufw.service apparmor.service systemd-resolved.service magma-opsec-restore.service >/dev/null 2>&1 || true
+    # let systemd-resolved (DNS-over-TLS) answer every lookup. Never clobber a
+    # real file: installers (Calamares/pacstrap) put one there so the chroot
+    # can resolve names; the Magma installer switches to the stub at the end.
+    if [ -L etc/resolv.conf ] || [ ! -e etc/resolv.conf ]; then
+        ln -sf ../run/systemd/resolve/stub-resolv.conf etc/resolv.conf
+    fi
+    install -d -m 755 etc/magma
+    [ -f etc/magma/opsec.conf ] || printf 'LEVEL=standard\n' > etc/magma/opsec.conf
+    echo ":: Magma OPSEC installed. Choose a level with: sudo magma-opsec level strict"
+}
+post_upgrade() {
+    systemctl daemon-reload >/dev/null 2>&1 || true
+}

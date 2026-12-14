@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Install the Magma Hyprland configs into your home (existing files are backed up).
+set -euo pipefail
+src=/usr/share/magma/hyprland/config
+stamp=$(date +%Y%m%d-%H%M%S)
+for dir in hypr waybar rofi mako kitty; do
+    if [[ -e ~/.config/$dir ]]; then
+        mv ~/.config/"$dir" ~/.config/"$dir.bak-$stamp"
+        echo "backed up ~/.config/$dir -> ~/.config/$dir.bak-$stamp"
+    fi
+    cp -r "$src/$dir" ~/.config/"$dir"
+done
+echo "Magma Hyprland configs installed. Log in to the 'Hyprland' session to use them."

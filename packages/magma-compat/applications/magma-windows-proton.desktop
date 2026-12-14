@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Run with Proton
+Comment=Run a Windows program or game with Proton
+Exec=magma-windows proton %f
+Icon=wine
+TryExec=umu-run
+Terminal=false
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;

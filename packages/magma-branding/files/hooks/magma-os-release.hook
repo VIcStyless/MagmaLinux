@@ -1,0 +1,13 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+Target = lsb-release
+Target = magma-branding
+Target = cachyos-hooks
+
+[Action]
+Description = Applying Magma Linux identity (os-release)...
+When = PostTransaction
+Exec = /usr/share/magma/scripts/magma-os-release

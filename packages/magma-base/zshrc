@@ -1,0 +1,49 @@
+# ~/.zshrc — Magma Linux default zsh configuration
+
+# ---- history (kept local, never shared)
+HISTFILE=~/.zsh_history
+HISTSIZE=10000
+SAVEHIST=10000
+setopt hist_ignore_dups hist_ignore_space share_history
+# commands starting with a space are not saved — handy for secrets
+
+# ---- completion & navigation
+autoload -Uz compinit && compinit -d ~/.cache/zcompdump
+zstyle ':completion:*' menu select
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
+setopt autocd interactive_comments
+bindkey -e
+bindkey '^[[H' beginning-of-line '^[[F' end-of-line '^[[3~' delete-char
+bindkey '^[[1;5C' forward-word '^[[1;5D' backward-word
+
+# ---- prompt
+#  ┌──(user@magma)-[~/path]  [anon]
+#  └─❯
+autoload -Uz vcs_info
+precmd() {
+    vcs_info
+    if [[ -e /run/magma/anon ]]; then MAGMA_ANON=' %F{208}[tor]%f'; else MAGMA_ANON=''; fi
+}
+zstyle ':vcs_info:git:*' formats ' %F{214}(%b)%f'
+setopt prompt_subst
+if (( EUID == 0 )); then MAGMA_USER='%F{196}%n%f'; else MAGMA_USER='%F{208}%n%f'; fi
+PROMPT=$'%F{94}┌──(%f${MAGMA_USER}%F{94}@%f%F{214}%m%f%F{94})-[%f%F{255}%~%f%F{94}]%f${vcs_info_msg_0_}${MAGMA_ANON}\n%F{94}└─%f%(?.%F{208}.%F{196})❯%f '
+RPROMPT='%(?..%F{196}✘ %?%f)'
+
+# ---- aliases
+alias ls='ls --color=auto --group-directories-first'
+alias ll='ls -lh'
+alias la='ls -lha'
+alias grep='grep --color=auto'
+alias ip='ip -color=auto'
+alias update='sudo pacman -Syu'
+alias opsec='magma-opsec status'
+alias anon='sudo magma-opsec anon'
+alias modes='magma-mode list'
+
+# ---- plugins
+[[ -r /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&
+    source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+[[ -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ]] &&
+    source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=94'

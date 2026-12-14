@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Open a terminal running a security tool command, then leave a shell open
+# (Kali-style menu launcher). Usage: magma-tool-launch "<command>"
+cmd=${1:-}
+banner="printf '\033[38;2;255;106;0m:: %s\033[0m\n\n' \"\$MAGMA_TOOL_CMD\""
+inner="$banner; $cmd; echo; exec \"\${SHELL:-bash}\""
+export MAGMA_TOOL_CMD=$cmd
+for term in "${TERMINAL:-}" magma-terminal kitty konsole foot alacritty xterm; do
+    [[ -n $term ]] && command -v "$term" >/dev/null || continue
+    case $term in
+        konsole) exec konsole --hold -e bash -c "$inner" ;;
+        *) exec "$term" -e bash -c "$inner" ;;
+    esac
+done
+echo "magma-tool-launch: no terminal emulator found" >&2
+exit 1

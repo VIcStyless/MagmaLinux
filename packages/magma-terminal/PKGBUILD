@@ -1,0 +1,15 @@
+# Maintainer: Magma Linux
+pkgname=magma-terminal
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Magma Terminal: the Magma Linux terminal emulator (GTK + VTE)"
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('python' 'python-gobject' 'gtk3' 'vte3' 'ttf-jetbrains-mono-nerd')
+provides=('x-terminal-emulator')
+
+package() {
+    install -Dm755 "$startdir/magma-terminal.py" "$pkgdir/usr/bin/magma-terminal"
+    install -Dm644 "$startdir/magma-terminal.desktop" "$pkgdir/usr/share/applications/org.magmalinux.Terminal.desktop"
+    install -Dm644 "$startdir/assets/icons/magma-terminal.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/magma-terminal.svg"
+}

@@ -1,0 +1,13 @@
+# Maintainer: Magma Linux
+pkgname=magma-keyring
+pkgver=20261213
+pkgrel=1
+pkgdesc="Magma Linux package signing key"
+arch=('any')
+license=('GPL-3.0-or-later')
+install=magma-keyring.install
+
+package() {
+    install -Dm644 -t "$pkgdir/usr/share/pacman/keyrings" \
+        "$startdir/magma.gpg" "$startdir/magma-trusted" "$startdir/magma-revoked"
+}

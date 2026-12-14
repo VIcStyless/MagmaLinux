@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=WPScan
+Comment=WordPress vulnerability scanner
+Icon=utilities-terminal
+TryExec=wpscan
+Exec=magma-tool-launch "wpscan --help"
+Terminal=false
+Categories=X-Magma-Sec-vuln;

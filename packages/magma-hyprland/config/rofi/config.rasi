@@ -1,0 +1,42 @@
+/* Magma Linux rofi */
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    display-drun: " Apps";
+    display-run: " Run";
+    display-window: " Windows";
+    drun-display-format: "{name}";
+    font: "Inter 12";
+}
+* {
+    bg: #120a08e6;
+    bg-alt: #2a1a14;
+    fg: #f0e6e0;
+    accent: #ff6a00;
+    muted: #a0918a;
+    background-color: transparent;
+    text-color: @fg;
+}
+window {
+    width: 640px;
+    background-color: @bg;
+    border: 2px;
+    border-color: @accent;
+    border-radius: 14px;
+    padding: 14px;
+}
+inputbar {
+    children: [prompt, entry];
+    background-color: @bg-alt;
+    border-radius: 10px;
+    padding: 10px 14px;
+    spacing: 10px;
+}
+prompt { text-color: @accent; }
+entry { placeholder: "Search..."; placeholder-color: @muted; }
+listview { lines: 8; columns: 1; spacing: 4px; margin: 12px 0 0 0; }
+element { padding: 8px 12px; border-radius: 8px; spacing: 10px; }
+element-icon { size: 24px; }
+element selected.normal { background-color: @accent; text-color: #120a08; }
+element-text { text-color: inherit; vertical-align: 0.5; }

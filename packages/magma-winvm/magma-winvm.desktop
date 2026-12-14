@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Windows VM
+Comment=Start the Windows virtual machine (QEMU/KVM)
+Exec=sh -c "magma-winvm start; exec magma-winvm view"
+Icon=distributor-logo-windows
+TryExec=virsh
+Terminal=false
+Categories=System;Emulator;
+Keywords=windows;vm;qemu;kvm;passthrough;

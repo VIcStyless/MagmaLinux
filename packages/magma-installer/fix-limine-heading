@@ -1,0 +1,29 @@
+#!/bin/sh
+# fix-limine-heading <root> — make the Limine menu a single "Magma Linux" entry.
+# The CachyOS bootloader module writes the OS heading "/+CachyOS" with its
+# machine-id comment *above* it, so limine-entry-tool does not recognise the
+# entry and adds another one named after /etc/os-release. We rename the
+# heading, move the machine-id under it, pin TARGET_OS_NAME and use Magma colours.
+root=${1:?usage: fix-limine-heading <root>}
+for conf in "$root/boot/limine.conf" "$root/boot/efi/limine.conf" "$root/efi/limine.conf"; do
+    [ -f "$conf" ] || continue
+    sed -i \
+        -e 's|^/+CachyOS$|/+Magma Linux|' \
+        -e 's|^# CachyOS Limine theme|# Magma Linux Limine theme|' \
+        -e '/^# Author: diegons490/d' \
+        -e 's|^term_palette: .*|term_palette: 1c1210;ed4034;78c85a;ffaa1e;5a96e6;c864be;ff6a00;f0e6e0|' \
+        -e 's|^term_palette_bright: .*|term_palette_bright: 5c4a42;ff6e5a;a0e678;ffd25a;82b4ff;e68cdc;ff9a3c;ffffff|' \
+        -e 's|^term_foreground: .*|term_foreground: f0e6e0|' \
+        -e 's|^term_foreground_bright: .*|term_foreground_bright: ffffff|' \
+        "$conf"
+    awk '
+        /^comment: machine-id=/ && !seen_heading { held = $0; next }
+        /^\/\+/ { seen_heading = 1; print; if (held != "") { print held; held = "" } next }
+        { print }
+        END { if (held != "") print held }' "$conf" >"$conf.tmp" && cat "$conf.tmp" >"$conf" && rm -f "$conf.tmp"
+    echo "fixed $conf"
+done
+if [ -f "$root/etc/default/limine" ] && ! grep -q '^TARGET_OS_NAME=' "$root/etc/default/limine"; then
+    printf 'TARGET_OS_NAME="Magma Linux"\n' >>"$root/etc/default/limine"
+fi
+exit 0

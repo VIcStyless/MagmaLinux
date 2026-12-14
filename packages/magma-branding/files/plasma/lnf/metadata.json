@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [{ "Name": "Magma Linux" }],
+        "Category": "",
+        "Description": "Dark, warm and glowing: the Magma Linux desktop",
+        "Id": "org.magmalinux.desktop",
+        "License": "GPL-3.0-or-later",
+        "Name": "Magma Dark",
+        "Version": "1.0"
+    },
+    "X-Plasma-APIVersion": "2"
+}

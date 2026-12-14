@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Rootkit Hunter
+Comment=Rootkit scanner
+Icon=utilities-terminal
+TryExec=rkhunter
+Exec=magma-tool-launch "rkhunter --help"
+Terminal=false
+Categories=X-Magma-Sec-vuln;

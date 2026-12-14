@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Masscan
+Comment=Internet-scale port scanner
+Icon=utilities-terminal
+TryExec=masscan
+Exec=magma-tool-launch "masscan --help"
+Terminal=false
+Categories=X-Magma-Sec-info;

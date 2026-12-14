@@ -1,0 +1,41 @@
+---
+componentName:  magma
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1100px,640px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         Magma Linux
+    shortProductName:    Magma
+    version:             rolling
+    shortVersion:        rolling
+    versionedName:       Magma Linux
+    shortVersionedName:  Magma
+    bootloaderEntryName: Magma Linux
+    productUrl:          ""
+    supportUrl:          ""
+    knownIssuesUrl:      ""
+    releaseNotesUrl:     ""
+    donateUrl:           ""
+
+images:
+    productLogo:    "logo.png"
+    productIcon:    "icon.png"
+    productWelcome: "welcome.png"
+
+style:
+   SidebarBackground:        "#1c1210"
+   SidebarText:              "#f0e6e0"
+   SidebarTextCurrent:       "#140d0b"
+   SidebarBackgroundCurrent: "#ff6a00"
+
+slideshow:    "show.qml"
+slideshowAPI: 2
+
+# OPSEC: never upload installer logs anywhere
+uploadServer:
+    type: "none"

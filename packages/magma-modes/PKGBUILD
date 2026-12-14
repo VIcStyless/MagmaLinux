@@ -1,0 +1,18 @@
+# Maintainer: Magma Linux
+pkgname=magma-modes
+pkgver=1.0.0
+pkgrel=3
+pkgdesc="Magma Linux usage modes (Daily, Cybersecurity, Gaming, Lite) and the Security Tools menu"
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('bash' 'pacman' 'systemd' 'curl' 'magma-opsec')
+
+package() {
+    local f="$startdir"
+    install -Dm755 -t "$pkgdir/usr/bin" "$f/bin/magma-mode" "$f/bin/magma-tool-launch" "$f/bin/magma-update"
+    install -Dm644 -t "$pkgdir/usr/share/magma/modes" "$f"/modes/*.conf
+    install -Dm644 -t "$pkgdir/usr/share/applications" "$f"/menu/applications/*.desktop
+    install -Dm644 -t "$pkgdir/usr/share/desktop-directories" "$f"/menu/directories/*.directory
+    install -Dm644 "$f/menu/magma-security.menu" "$pkgdir/etc/xdg/menus/applications-merged/magma-security.menu"
+    install -dm755 "$pkgdir/etc/magma/modes"
+}

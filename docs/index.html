@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magma Linux — fast, private, ready for anything</title>
+<meta name="description" content="Magma Linux: Arch-based, CachyOS-fast and private by default. Its own desktop, terminal and app store, native Android and Windows apps, a Windows VM with GPU passthrough and the Vesper Minecraft launcher.">
+<meta property="og:title" content="Magma Linux">
+<meta property="og:description" content="Arch at its core. CachyOS speed. Privacy switched on from the first boot.">
+<meta property="og:image" content="https://vicstyless.github.io/MagmaLinux/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top"><img src="assets/magma-logo-64.png" alt="" width="30" height="30" class="pixel"> Magma<span>Linux</span></a>
+  <nav>
+    <a href="#desktop">Desktop</a>
+    <a href="#modes">Modes</a>
+    <a href="#opsec">OPSEC</a>
+    <a href="#apps">Android &amp; Windows</a>
+    <a href="#gallery">Screenshots</a>
+    <a class="btn small" href="#download">Download</a>
+  </nav>
+</header>
+
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <img class="hero-logo pixel" src="assets/magma-logo-anim.gif" alt="Magma Linux logo — an animated pixel-art block of magma" width="200" height="200">
+    <h1>MAGMA <span>LINUX</span></h1>
+    <p class="tagline">Arch at its core. CachyOS speed in every package.<br>Privacy switched on from the very first boot.</p>
+    <div class="cta">
+      <a class="btn" href="#download">Download the ISO</a>
+      <a class="btn ghost" href="#trailer">Watch the trailer</a>
+      <a class="btn ghost" href="https://github.com/VIcStyless/MagmaLinux">Source code</a>
+    </div>
+    <p class="meta">Rolling release · x86-64 · Magma Desktop &amp; KDE Plasma · free software</p>
+  </div>
+</section>
+
+<section class="trailer" id="trailer">
+  <video controls preload="metadata" poster="assets/trailer-poster.jpg">
+    <source src="assets/trailer.mp4" type="video/mp4">
+  </video>
+</section>
+
+<section class="section" id="features">
+  <h2>One system, every job</h2>
+  <p class="lead">The speed of CachyOS, the friendliness of Linux Mint, the toolkit of Kali — plus things none of them have.</p>
+  <div class="grid three">
+    <article class="card"><div class="icon">⚡</div><h3>CachyOS speed</h3><p>CachyOS kernel (BORE scheduler) and x86-64-v3/v4 optimized repos, detected automatically for your CPU.</p></article>
+    <article class="card"><div class="icon">🛡️</div><h3>Private by default</h3><p>Encrypted DNS, random MAC, firewall, AppArmor, hardened kernel and system-wide Tor — on from the first boot.</p></article>
+    <article class="card"><div class="icon">🖥️</div><h3>Our own desktop</h3><p>Magma Desktop: top bar, dock and app launcher of our own, plus Magma Terminal and Magma Store. KDE Plasma included too.</p></article>
+    <article class="card"><div class="icon">🤖</div><h3>Android &amp; Windows apps</h3><p>Double-click an <code>.apk</code> or an <code>.exe</code>. Waydroid, Wine and Proton, set up for you.</p></article>
+    <article class="card"><div class="icon">🪟</div><h3>Windows VM + GPU passthrough</h3><p>Windows 10 LTSC installed unattended and de-bloated in QEMU/KVM, with your second GPU handed straight to it.</p></article>
+    <article class="card"><div class="icon">⛏️</div><h3>Vesper, built in</h3><p>The Vesper Minecraft launcher comes preinstalled with GameMode and tuned Java flags.</p></article>
+  </div>
+</section>
+
+<section class="section alt" id="desktop">
+  <h2>Magma Desktop</h2>
+  <p class="lead">Our own shell — <code>magma-shell</code> — on the Hyprland compositor: a top bar with live OPSEC status, a dock, a full-screen launcher (SUPER) and a power menu. Fast, beautiful and keyboard-friendly.</p>
+  <div class="showcase">
+    <img src="assets/screens/magma-desktop.png" alt="Magma Desktop with top bar and dock" loading="lazy">
+    <img src="assets/screens/launcher.png" alt="Magma Desktop app launcher" loading="lazy">
+  </div>
+  <div class="grid three tight">
+    <article class="card"><h3>Magma Terminal</h3><p>Our own terminal (GTK + VTE): tabs, drop-down mode (SUPER+`), search, clickable links and a badge that lights up while Tor or the VPN kill switch is on.</p></article>
+    <article class="card"><h3>Magma Store</h3><p>One store for Arch &amp; CachyOS packages, Flathub, Android apps from F-Droid and Windows programs. No telemetry; anonymous install counts are opt-in.</p></article>
+    <article class="card"><h3>Six wallpapers</h3><p>Magma, Minimal, Embers, Pixel Field, Lava Flow and Volcano Dusk — all original. <code>magma-wallpaper</code> switches them.</p></article>
+  </div>
+</section>
+
+<section id="modes" class="section">
+  <h2>Modes</h2>
+  <p class="lead">Chosen in the installer, changed any time from the Welcome app or with <code>magma-mode</code>. Mix as many as you like.</p>
+  <div class="grid modes">
+    <article class="mode"><h3>Daily Use</h3><p class="like">like Linux Mint</p><p>LibreOffice, Thunderbird, VLC, KeePassXC, Signal, Flatpak and backups.</p></article>
+    <article class="mode"><h3>Android &amp; Windows</h3><p class="like">on by default</p><p>Waydroid for Android, Wine + Proton for Windows programs.</p></article>
+    <article class="mode"><h3>Cybersecurity</h3><p class="like">like Kali Linux</p><p>Nmap, Metasploit, Wireshark, sqlmap, hashcat, aircrack-ng, Ghidra — and BlackArch's 2,800+ tools one command away.</p></article>
+    <article class="mode"><h3>Gaming</h3><p class="like">like CachyOS</p><p>Steam, Proton, Lutris, Heroic, Gamescope, MangoHud, GameMode.</p></article>
+    <article class="mode"><h3>Windows VM</h3><p class="like">QEMU · VFIO</p><p>Windows 10 LTSC in a VM, optionally with GPU passthrough.</p></article>
+    <article class="mode"><h3>Lite</h3><p class="like">for older PCs</p><p>No blur, animations or indexing; fewer background services.</p></article>
+  </div>
+</section>
+
+<section id="opsec" class="section alt">
+  <h2>OPSEC, built in</h2>
+  <p class="lead">Everything below is active after installation and controlled by one command: <code>magma-opsec</code>.</p>
+  <div class="grid two">
+    <ul class="checks">
+      <li><b>DNS-over-TLS</b> for every lookup (Quad9, Mullvad or Cloudflare) — your ISP never sees your domains.</li>
+      <li><b>Random MAC addresses</b>; your hostname is never sent over DHCP.</li>
+      <li><b>Hardened kernel</b>: memory zeroing, slab hardening, lockdown and safe sysctl defaults.</li>
+      <li><b>Firewall</b> (incoming denied), <b>AppArmor</b>, no core dumps, root locked.</li>
+      <li><b>Anonymous mode</b>: the whole system through Tor; UDP, IPv6 and direct connections blocked.</li>
+      <li><b>VPN kill switch</b> that stays armed across reboots.</li>
+      <li><b>Three levels</b>: standard, strict and paranoid.</li>
+      <li><b>Signed updates</b>: every Magma package is GPG-signed.</li>
+    </ul>
+    <img class="shot" src="assets/screens/terminal.png" alt="Magma Terminal showing fastfetch and magma-opsec status" loading="lazy">
+  </div>
+</section>
+
+<section id="apps" class="section">
+  <h2>Run anything</h2>
+  <div class="grid three">
+    <article class="card">
+      <h3>🤖 Android</h3>
+      <p>The CachyOS kernel ships Android's binder, so <b>Waydroid</b> runs a real Android system in a container — no emulator.</p>
+<pre class="term"><span class="p">$</span> magma-android setup      <span class="c"># once (--gapps for Play)</span>
+<span class="p">$</span> magma-android install app.apk</pre>
+    </article>
+    <article class="card">
+      <h3>🪟 Windows apps</h3>
+      <p><b>Wine Staging</b> for programs, <b>Proton</b> (umu) for games. Double-click an <code>.exe</code> or <code>.msi</code>.</p>
+<pre class="term"><span class="p">$</span> magma-windows setup
+<span class="p">$</span> magma-windows run setup.exe</pre>
+    </article>
+    <article class="card">
+      <h3>🖥️ Windows VM</h3>
+      <p>Bring your Windows 10 LTSC ISO and licence: unattended install with VirtIO drivers, telemetry off, tuned for performance. Two GPUs? Give one to Windows.</p>
+<pre class="term"><span class="p">$</span> magma-winvm check
+<span class="p">$</span> sudo magma-winvm passthrough 0000:01:00.0
+<span class="p">$</span> magma-winvm create --iso Win10-LTSC.iso --gpu 0000:01:00.0</pre>
+    </article>
+  </div>
+  <p class="small">Microsoft does not allow Windows to be redistributed, so Magma never ships it — the tooling installs your own copy.</p>
+</section>
+
+<section class="section alt" id="vesper">
+  <h2>Vesper Minecraft launcher</h2>
+  <div class="grid two">
+    <div>
+      <p class="lead">Magma ships <a href="https://github.com/VIcStyless/Vesper">Vesper</a> preinstalled and tuned: GameMode on, G1GC flags for smooth frame times, 4&nbsp;GB by default, Java downloaded automatically, and updates through Magma's repository.</p>
+      <ul class="checks">
+        <li>Instances, mod loaders, mods &amp; modpacks, worlds, servers</li>
+        <li>Sign in with your Microsoft account</li>
+        <li>Crash diagnostics, automation and themes</li>
+      </ul>
+    </div>
+    <img class="shot" src="assets/screens/vesper.png" alt="Vesper launcher running on Magma Desktop" loading="lazy">
+  </div>
+</section>
+
+<section id="gallery" class="section">
+  <h2>Screenshots</h2>
+  <div class="gallery">
+    <figure><img src="assets/screens/magma-desktop.png" alt="" loading="lazy"><figcaption>Magma Desktop</figcaption></figure>
+    <figure><img src="assets/screens/plasma.png" alt="" loading="lazy"><figcaption>KDE Plasma · Magma Dark</figcaption></figure>
+    <figure><img src="assets/screens/store.png" alt="" loading="lazy"><figcaption>Magma Store</figcaption></figure>
+    <figure><img src="assets/screens/welcome.png" alt="" loading="lazy"><figcaption>Welcome app</figcaption></figure>
+    <figure><img src="assets/screens/installer-modes.png" alt="" loading="lazy"><figcaption>Installer · modes</figcaption></figure>
+    <figure><img src="assets/screens/installer-partitions.png" alt="" loading="lazy"><figcaption>Installer · encryption &amp; Btrfs</figcaption></figure>
+    <figure><img src="assets/screens/security-menu.png" alt="" loading="lazy"><figcaption>Live system · Security Tools</figcaption></figure>
+    <figure><img src="assets/screens/boot.png" alt="" loading="lazy"><figcaption>Limine boot menu with snapshots</figcaption></figure>
+  </div>
+  <h3 class="subhead">Wallpapers</h3>
+  <div class="walls">
+    <a href="assets/wallpapers/wallpaper-magma.jpg"><img src="assets/wallpapers/wallpaper-magma-thumb.jpg" alt="Magma" loading="lazy"><span>Magma</span></a>
+    <a href="assets/wallpapers/wallpaper-magma-minimal.jpg"><img src="assets/wallpapers/wallpaper-magma-minimal-thumb.jpg" alt="Minimal" loading="lazy"><span>Minimal</span></a>
+    <a href="assets/wallpapers/wallpaper-MagmaEmbers.jpg"><img src="assets/wallpapers/wallpaper-MagmaEmbers-thumb.jpg" alt="Embers" loading="lazy"><span>Embers</span></a>
+    <a href="assets/wallpapers/wallpaper-MagmaPixelField.jpg"><img src="assets/wallpapers/wallpaper-MagmaPixelField-thumb.jpg" alt="Pixel Field" loading="lazy"><span>Pixel Field</span></a>
+    <a href="assets/wallpapers/wallpaper-MagmaLavaFlow.jpg"><img src="assets/wallpapers/wallpaper-MagmaLavaFlow-thumb.jpg" alt="Lava Flow" loading="lazy"><span>Lava Flow</span></a>
+    <a href="assets/wallpapers/wallpaper-MagmaVolcano.jpg"><img src="assets/wallpapers/wallpaper-MagmaVolcano-thumb.jpg" alt="Volcano Dusk" loading="lazy"><span>Volcano Dusk</span></a>
+  </div>
+</section>
+
+<section id="download" class="section alt">
+  <h2>Download</h2>
+  <p class="lead">The ISO is about 3 GB, published in two parts on GitHub Releases (GitHub's limit is 2 GB per file).</p>
+  <div class="grid two">
+    <article class="card">
+      <h3>1 · Get both parts</h3>
+      <p><a class="btn" href="https://github.com/VIcStyless/MagmaLinux/releases/latest">Latest release</a></p>
+      <p class="small">Download <code>…iso.part-aa</code>, <code>…iso.part-ab</code> and <code>…iso.sha256</code>.</p>
+      <h3>2 · Join and verify</h3>
+<pre class="term"><span class="c"># Linux / macOS</span>
+cat magma-linux-*.iso.part-* &gt; magma-linux.iso
+sha256sum magma-linux.iso      <span class="c"># compare with the .sha256 file</span>
+
+<span class="c"># Windows (cmd)</span>
+copy /b magma-linux-X.iso.part-aa + magma-linux-X.iso.part-ab magma-linux.iso</pre>
+    </article>
+    <article class="card">
+      <h3>3 · Write it to a USB stick</h3>
+      <p>Use <b>Ventoy</b>, <b>balenaEtcher</b>, <b>Rufus</b> (DD mode) or:</p>
+<pre class="term">sudo dd if=magma-linux.iso of=/dev/sdX bs=4M status=progress oflag=sync</pre>
+      <h3>4 · Boot and install</h3>
+      <p>Boot the stick (UEFI or BIOS), try the live desktop, then click <b>Install Magma Linux</b>. The installer needs an internet connection.</p>
+      <ul class="small">
+        <li>x86-64 CPU, 4 GB RAM (8 GB recommended), 25 GB disk</li>
+        <li>Android apps need a Wayland session; GPU passthrough needs two GPUs and IOMMU</li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="cloud">
+  <h2>Updates, cloud &amp; source</h2>
+  <div class="grid three">
+    <article class="card">
+      <h3>Signed repository</h3>
+      <p>Installed systems update Magma's packages from two mirrors:</p>
+<pre class="term">[magma]
+SigLevel = Required DatabaseOptional
+Server = https://vicstyless.github.io/MagmaLinux/repo/$arch
+Server = https://magma-linux.fly.dev/repo/$arch</pre>
+      <p class="small">Key <code>3A55 D1B6 A486 E84D A3FA 5602 93F7 E8E3 2CC3 EA5E</code> · <a href="repo/magma.gpg">magma.gpg</a></p>
+    </article>
+    <article class="card">
+      <h3>Magma cloud</h3>
+      <p><a href="https://magma-linux.fly.dev/">magma-linux.fly.dev</a> serves the Store catalog, a repository mirror, release info and opt-in, anonymous install counts. No logs, no cookies, no IPs stored.</p>
+    </article>
+    <article class="card">
+      <h3>Build it yourself</h3>
+<pre class="term">git clone https://github.com/VIcStyless/MagmaLinux
+cd MagmaLinux && ./build.sh</pre>
+      <p class="small">No root needed. Requires an Arch-based host with the CachyOS repositories.</p>
+    </article>
+  </div>
+</section>
+
+<footer>
+  <img src="assets/magma-logo-64.png" alt="" width="40" height="40" class="pixel">
+  <p>Magma Linux is an independent project, not affiliated with Arch Linux, CachyOS, Kali Linux, Linux Mint, Microsoft or Mojang.<br>
+  This site uses no cookies, no analytics and no third-party resources.</p>
+</footer>
+
+</body>
+</html>

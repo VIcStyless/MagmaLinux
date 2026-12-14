@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=GDB
+Comment=GNU debugger
+Icon=utilities-terminal
+TryExec=gdb
+Exec=magma-tool-launch "gdb"
+Terminal=false
+Categories=X-Magma-Sec-reverse;

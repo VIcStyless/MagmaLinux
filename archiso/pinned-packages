@@ -1,0 +1,8 @@
+# Packages pinned to an older version in the LIVE image only (repo [magma-pin],
+# listed first in the build pacman.conf). Installed systems are unaffected.
+#
+# kpmcore 26.12 bumped its soname to libkpmcore.so.14 but cachyos-calamares
+# 3.4.2-10 still links libkpmcore.so.13. Remove these lines once CachyOS
+# rebuilds cachyos-calamares (check: ldd /usr/bin/calamares | grep kpmcore).
+https://archive.archlinux.org/packages/k/kpmcore/kpmcore-26.08.3-1-x86_64.pkg.tar.zst
+https://archive.archlinux.org/packages/p/partitionmanager/partitionmanager-26.08.3-1-x86_64.pkg.tar.zst

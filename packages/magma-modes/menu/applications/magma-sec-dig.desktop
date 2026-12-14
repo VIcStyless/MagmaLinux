@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Dig
+Comment=DNS lookup utility
+Icon=utilities-terminal
+TryExec=dig
+Exec=magma-tool-launch "dig -h"
+Terminal=false
+Categories=X-Magma-Sec-info;

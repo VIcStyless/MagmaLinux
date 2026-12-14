@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Reaver
+Comment=WPS attack tool
+Icon=utilities-terminal
+TryExec=reaver
+Exec=magma-tool-launch "reaver -h"
+Terminal=false
+Categories=X-Magma-Sec-wireless;

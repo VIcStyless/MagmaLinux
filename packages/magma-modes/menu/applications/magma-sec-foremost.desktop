@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Foremost
+Comment=File carving
+Icon=utilities-terminal
+TryExec=foremost
+Exec=magma-tool-launch "foremost -h"
+Terminal=false
+Categories=X-Magma-Sec-forensics;

@@ -1,0 +1,27 @@
+# Maintainer: Magma Linux
+# Vesper — Minecraft launcher by VicStyles (https://github.com/VIcStyless/Vesper)
+pkgname=vesper-launcher
+pkgver=0.3.0
+pkgrel=2
+pkgdesc="Vesper: a beautiful, powerful Minecraft launcher — tuned for Magma Linux (GameMode, G1GC flags)"
+arch=('x86_64')
+url="https://github.com/VIcStyless/Vesper"
+license=('GPL-3.0-only')
+depends=('webkit2gtk-4.1' 'gtk3' 'gamemode' 'lib32-gamemode')
+optdepends=('jre21-openjdk: system Java (Vesper downloads the right Java by itself otherwise)'
+            'mangohud: FPS overlay')
+provides=('vesper')
+source=("https://github.com/VIcStyless/Vesper/releases/download/v${pkgver}/Vesper_${pkgver}_amd64.deb")
+sha256sums=('aa614ecb4b73de179f4ac8c128739d8a3f7a3ae2706216bad09dbed771fb8a55')
+noextract=("Vesper_${pkgver}_amd64.deb")
+
+package() {
+    cd "$srcdir"
+    bsdtar -xf "Vesper_${pkgver}_amd64.deb" data.tar.gz 2>/dev/null || bsdtar -xf "Vesper_${pkgver}_amd64.deb"
+    bsdtar -xf data.tar.* -C "$pkgdir"
+    # launch through Magma's wrapper (WebKitGTK workaround for VMs / NVIDIA)
+    install -Dm755 "$startdir/magma-vesper" "$pkgdir/usr/bin/magma-vesper"
+    sed -i 's|^Exec=vesper|Exec=magma-vesper|' "$pkgdir/usr/share/applications/Vesper.desktop"
+    # Magma defaults for new users: GameMode on, tuned JVM flags, updates via pacman
+    install -Dm644 "$startdir/settings.json" "$pkgdir/etc/skel/.local/share/Vesper/settings.json"
+}

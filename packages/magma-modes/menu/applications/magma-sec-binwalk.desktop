@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Binwalk
+Comment=Firmware analysis
+Icon=utilities-terminal
+TryExec=binwalk
+Exec=magma-tool-launch "binwalk --help"
+Terminal=false
+Categories=X-Magma-Sec-reverse;

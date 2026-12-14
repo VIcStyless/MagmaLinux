@@ -1,0 +1,5 @@
+post_install() {
+    /usr/share/magma/scripts/magma-os-release
+    gtk-update-icon-cache -q -t -f usr/share/icons/hicolor 2>/dev/null || true
+}
+post_upgrade() { post_install; }

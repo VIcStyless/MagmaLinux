@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install Android app
+Comment=Install an APK into Android (Waydroid)
+Exec=magma-android install %f
+Icon=waydroid
+TryExec=waydroid
+Terminal=false
+NoDisplay=true
+MimeType=application/vnd.android.package-archive;

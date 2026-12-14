@@ -1,0 +1,61 @@
+<!DOCTYPE Menu PUBLIC "-//freedesktop//DTD Menu 1.0//EN"
+ "http://www.freedesktop.org/standards/menu-spec/menu-1.0.dtd">
+<Menu>
+  <Name>Applications</Name>
+  <Menu>
+    <Name>Security Tools</Name>
+    <Directory>magma-security.directory</Directory>
+    <Include>
+      <Filename>org.wireshark.Wireshark.desktop</Filename>
+      <Filename>zaproxy.desktop</Filename>
+      <Filename>ghidra.desktop</Filename>
+      <Filename>cutter.desktop</Filename>
+      <Filename>re.rizin.cutter.desktop</Filename>
+    </Include>
+    <Menu>
+      <Name>Information Gathering</Name>
+      <Directory>magma-sec-info.directory</Directory>
+      <Include><Category>X-Magma-Sec-info</Category></Include>
+    </Menu>
+    <Menu>
+      <Name>Vulnerability Analysis</Name>
+      <Directory>magma-sec-vuln.directory</Directory>
+      <Include><Category>X-Magma-Sec-vuln</Category></Include>
+    </Menu>
+    <Menu>
+      <Name>Web Applications</Name>
+      <Directory>magma-sec-web.directory</Directory>
+      <Include><Category>X-Magma-Sec-web</Category></Include>
+    </Menu>
+    <Menu>
+      <Name>Password Attacks</Name>
+      <Directory>magma-sec-pass.directory</Directory>
+      <Include><Category>X-Magma-Sec-pass</Category></Include>
+    </Menu>
+    <Menu>
+      <Name>Wireless Attacks</Name>
+      <Directory>magma-sec-wireless.directory</Directory>
+      <Include><Category>X-Magma-Sec-wireless</Category></Include>
+    </Menu>
+    <Menu>
+      <Name>Exploitation</Name>
+      <Directory>magma-sec-exploit.directory</Directory>
+      <Include><Category>X-Magma-Sec-exploit</Category></Include>
+    </Menu>
+    <Menu>
+      <Name>Sniffing & Spoofing</Name>
+      <Directory>magma-sec-sniff.directory</Directory>
+      <Include><Category>X-Magma-Sec-sniff</Category></Include>
+    </Menu>
+    <Menu>
+      <Name>Reverse Engineering</Name>
+      <Directory>magma-sec-reverse.directory</Directory>
+      <Include><Category>X-Magma-Sec-reverse</Category></Include>
+    </Menu>
+    <Menu>
+      <Name>Forensics</Name>
+      <Directory>magma-sec-forensics.directory</Directory>
+      <Include><Category>X-Magma-Sec-forensics</Category></Include>
+    </Menu>
+  </Menu>
+</Menu>

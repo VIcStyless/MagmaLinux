@@ -1,0 +1,7 @@
+#!/bin/sh
+# Start the Magma Desktop session (Hyprland + magma-shell).
+cfgdir="$HOME/.config/magma-desktop"
+mkdir -p "$cfgdir"
+[ -f "$cfgdir/hyprland.lua" ] || cp /usr/share/magma/desktop/hyprland.lua "$cfgdir/hyprland.lua"
+export XDG_CURRENT_DESKTOP=Magma:Hyprland XDG_SESSION_DESKTOP=magma
+exec Hyprland --config "$cfgdir/hyprland.lua"

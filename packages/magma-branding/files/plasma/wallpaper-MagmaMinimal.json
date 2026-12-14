@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [{ "Name": "Magma Linux" }],
+        "Id": "MagmaMinimal",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Magma Minimal"
+    }
+}

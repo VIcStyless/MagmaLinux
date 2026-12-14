@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=mitmproxy
+Comment=Interactive HTTPS proxy
+Icon=utilities-terminal
+TryExec=mitmproxy
+Exec=magma-tool-launch "mitmproxy --help"
+Terminal=false
+Categories=X-Magma-Sec-web;

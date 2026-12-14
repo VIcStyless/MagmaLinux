@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Magma Desktop
+Comment=The Magma Linux desktop (magma-shell on Hyprland)
+Exec=magma-session
+Type=Application
+DesktopNames=Magma;Hyprland

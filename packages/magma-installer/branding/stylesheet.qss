@@ -1,0 +1,22 @@
+/* Magma Linux installer theme */
+#mainApp, QWidget { background-color: #140d0b; color: #f0e6e0; }
+QPushButton {
+    background-color: #2a1a14; color: #f0e6e0;
+    border: 1px solid #4a342c; border-radius: 6px; padding: 6px 14px;
+}
+QPushButton:hover { border-color: #ff6a00; }
+QPushButton:default, #view-button-next { background-color: #ff6a00; color: #140d0b; border: none; font-weight: bold; }
+QComboBox, QLineEdit, QSpinBox, QListView, QTreeView, QTableView, QTextEdit, QPlainTextEdit {
+    background-color: #1e1411; color: #f0e6e0; border: 1px solid #3a2a24; border-radius: 6px;
+    selection-background-color: #ff6a00; selection-color: #140d0b;
+}
+QCheckBox::indicator:checked, QRadioButton::indicator:checked { background-color: #ff6a00; }
+QProgressBar { border: 1px solid #3a2a24; border-radius: 6px; background: #1e1411; text-align: center; }
+QProgressBar::chunk { background-color: #ff6a00; border-radius: 6px; }
+#debugButton { font-size: 8pt; }
+QCheckBox::indicator, QRadioButton::indicator {
+    width: 13px; height: 13px; border: 2px solid #7a5e52; background-color: #140d0b;
+}
+QRadioButton::indicator { border-radius: 8px; }
+QCheckBox::indicator { border-radius: 3px; }
+QCheckBox::indicator:checked, QRadioButton::indicator:checked { background-color: #ff6a00; border-color: #ffb020; }

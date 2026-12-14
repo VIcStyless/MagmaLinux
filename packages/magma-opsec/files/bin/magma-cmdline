@@ -1,0 +1,156 @@
+#!/usr/bin/env bash
+# magma-cmdline — manage the kernel parameters Magma Linux adds to the boot
+# entries, for GRUB, Limine (limine-entry-tool) and systemd-boot-manager.
+#
+# The managed set lives in /etc/magma/cmdline (one line). Each bootloader gets
+# a clearly marked block appended to its config, so your own parameters are
+# never touched:
+#   GRUB          /etc/default/grub        GRUB_CMDLINE_LINUX_DEFAULT+=
+#   Limine        /etc/default/limine      KERNEL_CMDLINE[default]+=
+#   systemd-boot  /etc/sdboot-manage.conf  LINUX_OPTIONS+=
+set -euo pipefail
+
+STATE=/etc/magma/cmdline
+BEGIN='# >>> magma-cmdline (managed by magma-cmdline, do not edit this block)'
+END='# <<< magma-cmdline'
+
+die() { echo "magma-cmdline: $*" >&2; exit 1; }
+need_root() { ((EUID == 0)) || die "must be run as root"; }
+
+usage() {
+    cat <<EOF
+Usage: magma-cmdline <command> [params...]
+
+  show                 print the parameters managed by Magma
+  set <params...>      replace the managed set
+  add <params...>      add parameters (a key=value replaces the same key)
+  remove <keys...>     remove parameters by key (e.g. "init_on_free")
+  apply [--no-regen]   write the set into the bootloader config(s)
+                       and regenerate the boot entries
+  detect               print the detected bootloader(s)
+EOF
+}
+
+current() { [[ -f $STATE ]] && cat "$STATE" || true; }
+key_of() { printf '%s' "${1%%=*}"; }
+
+save() {
+    install -d -m 755 "$(dirname "$STATE")"
+    printf '%s\n' "$*" | tr -s ' ' | sed 's/^ //; s/ $//' >"$STATE"
+}
+
+merge_add() {
+    local -a out=() new=("$@")
+    local p n skip
+    for p in $(current); do
+        skip=0
+        for n in "${new[@]}"; do
+            [[ $(key_of "$p") == "$(key_of "$n")" ]] && skip=1
+        done
+        ((skip)) || out+=("$p")
+    done
+    printf '%s ' "${out[@]}" "${new[@]}"
+}
+
+merge_remove() {
+    local -a out=()
+    local p k drop
+    for p in $(current); do
+        drop=0
+        for k in "$@"; do
+            [[ $(key_of "$p") == "$(key_of "$k")" ]] && drop=1
+        done
+        ((drop)) || out+=("$p")
+    done
+    printf '%s ' "${out[@]}"
+}
+
+# rewrite_block <file> <line>: drop the old managed block, append a new one
+rewrite_block() {
+    local file=$1 line=$2 tmp
+    tmp=$(mktemp)
+    awk -v b="$BEGIN" -v e="$END" '
+        $0 == b { skip = 1; next }
+        $0 == e { skip = 0; next }
+        !skip' "$file" >"$tmp"
+    # strip trailing blank lines left behind by older blocks
+    sed -i -e :a -e '/^\n*$/{$d;N;ba' -e '}' "$tmp"
+    if [[ -n ${3:-} ]]; then
+        printf '\n%s\n%s\n%s\n' "$BEGIN" "$line" "$END" >>"$tmp"
+    fi
+    cat "$tmp" >"$file"
+    rm -f "$tmp"
+}
+
+detect() {
+    local found=()
+    [[ -f /etc/default/grub && -d /boot/grub ]] && found+=(grub)
+    { [[ -f /etc/default/limine ]] || command -v limine-entry-tool >/dev/null; } && found+=(limine)
+    [[ -f /etc/sdboot-manage.conf ]] && found+=(systemd-boot)
+    [[ -f /boot/refind_linux.conf ]] && found+=(refind)
+    printf '%s\n' "${found[@]}"
+}
+
+apply() {
+    local regen=1 params bl
+    [[ ${1:-} == --no-regen ]] && regen=0
+    params=$(current)
+    local has=0
+    [[ -n $params ]] && has=1
+
+    for bl in $(detect); do
+        case $bl in
+            grub)
+                if ((has)); then
+                    rewrite_block /etc/default/grub \
+                        "GRUB_CMDLINE_LINUX_DEFAULT=\"\${GRUB_CMDLINE_LINUX_DEFAULT} $params\"" 1
+                else
+                    rewrite_block /etc/default/grub "" ""
+                fi
+                if ((regen)) && command -v grub-mkconfig >/dev/null; then
+                    grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || echo "warning: grub-mkconfig failed" >&2
+                fi
+                ;;
+            limine)
+                touch /etc/default/limine
+                if ((has)); then
+                    rewrite_block /etc/default/limine "KERNEL_CMDLINE[default]+=\" $params\"" 1
+                else
+                    rewrite_block /etc/default/limine "" ""
+                fi
+                if ((regen)); then
+                    if command -v limine-update >/dev/null; then
+                        limine-update >/dev/null 2>&1 || echo "warning: limine-update failed" >&2
+                    elif command -v limine-entry-tool >/dev/null; then
+                        limine-entry-tool --scan >/dev/null 2>&1 || true
+                    fi
+                fi
+                ;;
+            systemd-boot)
+                if ((has)); then
+                    rewrite_block /etc/sdboot-manage.conf "LINUX_OPTIONS=\"\${LINUX_OPTIONS} $params\"" 1
+                else
+                    rewrite_block /etc/sdboot-manage.conf "" ""
+                fi
+                if ((regen)) && command -v sdboot-manage >/dev/null; then sdboot-manage gen >/dev/null 2>&1 || true; fi
+                ;;
+            refind)
+                echo "note: rEFInd detected — add these parameters to /boot/refind_linux.conf yourself:" >&2
+                echo "      $params" >&2
+                ;;
+        esac
+    done
+}
+
+cmd=${1:-}
+shift || true
+case $cmd in
+    show) current ;;
+    detect) detect ;;
+    set) need_root; save "$*"; apply ;;
+    add) need_root; save "$(merge_add "$@")"; apply ;;
+    remove) need_root; save "$(merge_remove "$@")"; apply ;;
+    apply) need_root; apply "$@" ;;
+    -h | --help | help | "") usage ;;
+    *) usage; exit 2 ;;
+esac

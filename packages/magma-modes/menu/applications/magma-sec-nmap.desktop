@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Nmap
+Comment=Network scanner
+Icon=utilities-terminal
+TryExec=nmap
+Exec=magma-tool-launch "nmap --help | less"
+Terminal=false
+Categories=X-Magma-Sec-info;

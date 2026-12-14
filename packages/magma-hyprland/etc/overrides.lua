@@ -1,0 +1,1 @@
+-- Mode-specific Hyprland overrides (managed by magma-mode). Empty = defaults.

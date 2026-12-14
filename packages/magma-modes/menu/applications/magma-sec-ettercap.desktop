@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ettercap
+Comment=MITM attack suite
+Icon=utilities-terminal
+TryExec=ettercap
+Exec=magma-tool-launch "ettercap --help"
+Terminal=false
+Categories=X-Magma-Sec-sniff;

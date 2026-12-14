@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Magma Store
+GenericName=App Store
+Comment=Install apps from Arch, CachyOS, Flathub, F-Droid (Android) and Windows
+Exec=magma-store
+Icon=magma-store
+Terminal=false
+Categories=System;PackageManager;
+Keywords=store;apps;install;software;flatpak;android;windows;

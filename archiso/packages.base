@@ -1,0 +1,92 @@
+# Magma Linux live medium — base packages.
+# build.sh appends the desktop + essentials lists from scripts/gen-netinstall.py
+# so the live session looks exactly like an installed system.
+
+# --- system & kernel (CachyOS)
+base
+linux-cachyos
+linux-firmware
+amd-ucode
+intel-ucode
+mkinitcpio
+mkinitcpio-archiso
+sudo
+zsh
+nano
+vim
+less
+man-db
+pacman-contrib
+pv
+
+# --- boot
+syslinux
+grub
+efibootmgr
+edk2-shell
+memtest86+
+memtest86+-efi
+
+# --- CachyOS repos, mirrors, hardware detection
+cachyos-keyring
+cachyos-mirrorlist
+cachyos-v3-mirrorlist
+cachyos-v4-mirrorlist
+cachyos-rate-mirrors
+rate-mirrors
+cachyos-settings
+chwd
+
+# --- installer
+magma-installer
+arch-install-scripts
+squashfs-tools
+gptfdisk
+parted
+
+# --- filesystems & storage
+btrfs-progs
+dosfstools
+e2fsprogs
+exfatprogs
+f2fs-tools
+ntfs-3g
+xfsprogs
+lvm2
+cryptsetup
+mdadm
+smartmontools
+
+# --- network
+networkmanager
+wpa_supplicant
+wireless-regdb
+openvpn
+openssh
+
+# --- Magma
+magma-base
+xorg-xwayland
+mesa
+
+# --- live pentest kit (Kali-style, no install needed)
+nmap
+wireshark-qt
+aircrack-ng
+john
+hashcat
+sqlmap
+hydra
+nikto
+gobuster
+tcpdump
+bettercap
+openbsd-netcat
+whois
+bind
+
+# --- virtual machines
+virtualbox-guest-utils
+qemu-guest-agent
+spice-vdagent
+open-vm-tools

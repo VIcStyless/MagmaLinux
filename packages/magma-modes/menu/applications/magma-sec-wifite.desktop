@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Wifite
+Comment=Automated wireless auditor
+Icon=utilities-terminal
+TryExec=wifite
+Exec=magma-tool-launch "wifite --help"
+Terminal=false
+Categories=X-Magma-Sec-wireless;

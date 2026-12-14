@@ -1,0 +1,13 @@
+.tools/
+.cache/
+out/
+branding/generated/
+packages/*/assets/
+packages/*/pkg/
+packages/*/src/
+packages/*/*.pkg.tar.*
+packages/*/*.deb
+cloud/catalog.json
+cloud/repo/
+__pycache__/
+*.pyc

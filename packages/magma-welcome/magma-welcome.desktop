@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Magma Linux
+GenericName=Welcome
+Comment=Install, choose modes, privacy and security settings
+Exec=magma-welcome
+Icon=magma-logo
+Terminal=false
+Categories=System;Settings;
+Keywords=magma;welcome;modes;opsec;privacy;install;

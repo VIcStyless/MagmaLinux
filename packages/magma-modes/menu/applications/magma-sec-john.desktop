@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=John the Ripper
+Comment=Password cracker
+Icon=utilities-terminal
+TryExec=john
+Exec=magma-tool-launch "john"
+Terminal=false
+Categories=X-Magma-Sec-pass;

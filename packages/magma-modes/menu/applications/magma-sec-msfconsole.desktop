@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Metasploit Framework
+Comment=Exploitation framework
+Icon=utilities-terminal
+TryExec=msfconsole
+Exec=magma-tool-launch "msfconsole"
+Terminal=false
+Categories=X-Magma-Sec-exploit;

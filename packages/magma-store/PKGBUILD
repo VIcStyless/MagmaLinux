@@ -1,0 +1,16 @@
+# Maintainer: Magma Linux
+pkgname=magma-store
+pkgver=1.0.0
+pkgrel=2
+pkgdesc="Magma Store: apps from Arch/CachyOS, Flathub, F-Droid (Android) and Windows"
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('python' 'pyside6' 'polkit' 'pacman-contrib' 'flatpak' 'papirus-icon-theme')
+optdepends=('magma-compat: Android and Windows apps')
+
+package() {
+    install -Dm755 "$startdir/magma-store.py" "$pkgdir/usr/bin/magma-store"
+    install -Dm644 "$startdir/catalog.json" "$pkgdir/usr/share/magma/store/catalog.json"
+    install -Dm644 "$startdir/org.magmalinux.Store.desktop" "$pkgdir/usr/share/applications/org.magmalinux.Store.desktop"
+    install -Dm644 "$startdir/assets/icons/magma-store.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/magma-store.svg"
+}

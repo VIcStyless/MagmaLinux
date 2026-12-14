@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Gobuster
+Comment=Directory/DNS brute forcing
+Icon=utilities-terminal
+TryExec=gobuster
+Exec=magma-tool-launch "gobuster --help"
+Terminal=false
+Categories=X-Magma-Sec-web;

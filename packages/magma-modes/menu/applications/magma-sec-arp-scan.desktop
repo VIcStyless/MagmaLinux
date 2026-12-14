@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=ARP Scan
+Comment=Discover hosts on the local network
+Icon=utilities-terminal
+TryExec=arp-scan
+Exec=magma-tool-launch "arp-scan --help"
+Terminal=false
+Categories=X-Magma-Sec-info;

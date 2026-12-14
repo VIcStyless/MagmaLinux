@@ -1,0 +1,38 @@
+/* Magma Linux waybar — basalt & lava */
+* {
+    font-family: "JetBrainsMono Nerd Font", "Inter", sans-serif;
+    font-size: 13px;
+    min-height: 0;
+}
+window#waybar {
+    background: rgba(18, 12, 10, 0.82);
+    border: 1px solid rgba(255, 106, 0, 0.35);
+    border-radius: 12px;
+    color: #f0e6e0;
+}
+#custom-magma {
+    color: #ff6a00;
+    font-size: 18px;
+    padding: 0 12px 0 14px;
+}
+#workspaces button {
+    color: #a0918a;
+    padding: 0 8px;
+    border-radius: 8px;
+}
+#workspaces button.active {
+    color: #120a08;
+    background: linear-gradient(90deg, #ff6a00, #ffb020);
+}
+#workspaces button:hover { background: rgba(255, 106, 0, 0.25); }
+#clock { font-weight: bold; color: #ffb020; }
+#custom-opsec, #network, #pulseaudio, #cpu, #memory, #battery, #tray {
+    padding: 0 10px;
+    border-radius: 8px;
+    background: rgba(255, 106, 0, 0.08);
+}
+#custom-opsec { color: #ff9a3c; }
+#battery.warning { color: #ffb820; }
+#battery.critical { color: #ed4034; }
+#custom-power { color: #ed4034; padding: 0 14px 0 10px; }
+tooltip { background: #1c1210; border: 1px solid #ff6a00; border-radius: 8px; }

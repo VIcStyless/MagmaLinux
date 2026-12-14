@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Volatility 3
+Comment=Memory forensics
+Icon=utilities-terminal
+TryExec=vol
+Exec=magma-tool-launch "vol -h"
+Terminal=false
+Categories=X-Magma-Sec-forensics;

@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Create the passwordless live user and its desktop. Runs once per live boot.
+set -u
+# the live image ships only C.UTF-8 compiled; build the English locale
+[[ -e /usr/lib/locale/locale-archive ]] || locale-gen >/dev/null 2>&1
+user=liveuser
+if ! id "$user" >/dev/null 2>&1; then
+    useradd -m -c "Live User" -G wheel,users,audio,video,network,storage,rfkill -s /bin/zsh "$user"
+    passwd -d "$user" >/dev/null
+fi
+install -d -m 750 /etc/sudoers.d
+echo "$user ALL=(ALL:ALL) NOPASSWD: ALL" > /etc/sudoers.d/00-liveuser
+chmod 440 /etc/sudoers.d/00-liveuser
+for g in wireshark; do getent group "$g" >/dev/null && gpasswd -a "$user" "$g" >/dev/null; done
+
+home=/home/$user
+install -d -o "$user" -g "$user" "$home/Desktop"
+for app in magma-install magma-welcome; do
+    if [[ -f /usr/share/applications/$app.desktop ]]; then
+        install -m 755 -o "$user" -g "$user" "/usr/share/applications/$app.desktop" "$home/Desktop/$app.desktop"
+    fi
+done
+# the welcome app and installer are trusted on the live desktop
+install -d -o "$user" -g "$user" "$home/.config/magma"
+echo "autostart=true" > "$home/.config/magma/welcome.conf"
+# no lock screen in the live session (the live user has no password)
+printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > "$home/.config/kscreenlockerrc"
+chown -R "$user:$user" "$home/.config"

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Android Setup
+Comment=Download and prepare Android (Waydroid)
+Exec=magma-tool-launch "magma-android setup"
+Icon=waydroid
+TryExec=waydroid
+Terminal=false
+Categories=System;Emulator;
+Keywords=android;waydroid;setup;

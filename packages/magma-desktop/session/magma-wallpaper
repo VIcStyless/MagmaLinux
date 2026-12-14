@@ -1,0 +1,9 @@
+#!/bin/sh
+# magma-wallpaper [file] — set the Magma Desktop wallpaper (no argument: list the bundled ones)
+if [ -z "$1" ]; then ls /usr/share/backgrounds/magma/; exit 0; fi
+f=$1
+[ -f "$f" ] || f="/usr/share/backgrounds/magma/$1"
+[ -f "$f" ] || { echo "magma-wallpaper: no such file: $1" >&2; exit 1; }
+mkdir -p "$HOME/.config/magma-desktop"
+realpath "$f" > "$HOME/.config/magma-desktop/wallpaper"
+pkill -x swaybg; (swaybg -m fill -i "$f" >/dev/null 2>&1 &)

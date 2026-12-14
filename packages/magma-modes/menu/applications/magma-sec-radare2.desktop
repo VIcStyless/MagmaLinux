@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Radare2
+Comment=Reverse engineering framework
+Icon=utilities-terminal
+TryExec=r2
+Exec=magma-tool-launch "r2 -h"
+Terminal=false
+Categories=X-Magma-Sec-reverse;

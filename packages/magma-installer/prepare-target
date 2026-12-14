@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# prepare-target <root> — set up the target's pacman before pacstrap.
+# pacstrap_calamares runs `pacman --sysroot <root>`, so it reads the TARGET's
+# pacman.conf and resolves file:// repos inside the target. We therefore copy
+# the [magma] repo from the live medium into <root>/opt/magma-repo and list it
+# first; the magmasetup job removes both at the end of the installation.
+set -euo pipefail
+root=${1:?usage: prepare-target <root>}
+install -d -m 755 "$root/etc" "$root/opt/magma-repo"
+cp /usr/share/magma/installer/pacman-target.conf "$root/etc/pacman.conf"
+/etc/calamares/scripts/detect-architecture "$root/etc/pacman.conf"
+cp -a /opt/magma-repo/. "$root/opt/magma-repo/"
+# pacman looks for <repo-name>.db: expose the database under the temporary name
+for ext in db db.sig; do
+    if [ -e "$root/opt/magma-repo/magma.$ext" ]; then
+        cp -L "$root/opt/magma-repo/magma.$ext" "$root/opt/magma-repo/magma-install.$ext"
+    fi
+done
+block='# >>> magma-install-repo (temporary, removed after installation)
+[magma-install]
+SigLevel = Optional TrustAll
+Server = file:///opt/magma-repo
+# <<< magma-install-repo
+'
+# insert the block before the first repository section
+awk -v blk="$block" '
+    !done && /^\[/ && $0 != "[options]" { printf "%s\n", blk; done = 1 }
+    { print }' "$root/etc/pacman.conf" >"$root/etc/pacman.conf.new"
+mv "$root/etc/pacman.conf.new" "$root/etc/pacman.conf"
+echo "target pacman.conf prepared:"
+grep '^\[' "$root/etc/pacman.conf"

@@ -1,0 +1,36 @@
+# Maintainer: Magma Linux
+pkgname=magma-opsec
+pkgver=1.0.0
+pkgrel=2
+pkgdesc="Magma Linux operational security: hardening, encrypted DNS, MAC randomization, Tor anonymous mode, VPN kill switch"
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('bash' 'systemd' 'networkmanager' 'nftables' 'ufw' 'apparmor' 'tor' 'torsocks'
+         'curl' 'wireguard-tools' 'util-linux')
+optdepends=('torbrowser-launcher: Tor Browser'
+            'firejail: application sandboxing'
+            'macchanger: manual MAC changes'
+            'usbguard: block unknown USB devices')
+install=magma-opsec.install
+backup=('etc/NetworkManager/conf.d/90-magma-privacy.conf'
+        'etc/systemd/resolved.conf.d/90-magma-dns.conf'
+        'etc/systemd/coredump.conf.d/90-magma.conf'
+        'etc/systemd/journald.conf.d/90-magma.conf'
+        'etc/security/limits.d/90-magma-nocore.conf'
+        'etc/firefox/policies/policies.json')
+
+package() {
+    local f="$startdir/files"
+    install -Dm755 -t "$pkgdir/usr/bin" "$f/bin/magma-opsec" "$f/bin/magma-cmdline" "$f/bin/magma-anon"
+    install -Dm644 "$f/sysctl/99-magma-hardening.conf" "$pkgdir/usr/lib/sysctl.d/99-magma-hardening.conf"
+    install -Dm644 "$f/modprobe/90-magma-blacklist.conf" "$pkgdir/usr/lib/modprobe.d/90-magma-blacklist.conf"
+    install -Dm644 "$f/nm/90-magma-privacy.conf" "$pkgdir/etc/NetworkManager/conf.d/90-magma-privacy.conf"
+    install -Dm644 "$f/resolved/90-magma-dns.conf" "$pkgdir/etc/systemd/resolved.conf.d/90-magma-dns.conf"
+    install -Dm644 "$f/systemd/coredump.conf" "$pkgdir/etc/systemd/coredump.conf.d/90-magma.conf"
+    install -Dm644 "$f/systemd/journald.conf" "$pkgdir/etc/systemd/journald.conf.d/90-magma.conf"
+    install -Dm644 "$f/systemd/limits-nocore.conf" "$pkgdir/etc/security/limits.d/90-magma-nocore.conf"
+    install -Dm644 "$f/firefox/policies.json" "$pkgdir/etc/firefox/policies/policies.json"
+    install -Dm644 "$f/tor/anon-torrc" "$pkgdir/usr/share/magma/opsec/anon-torrc"
+    install -Dm644 "$f/tor/magma-anon-tor.service" "$pkgdir/usr/lib/systemd/system/magma-anon-tor.service"
+    install -Dm644 "$f/systemd/magma-opsec-restore.service" "$pkgdir/usr/lib/systemd/system/magma-opsec-restore.service"
+}

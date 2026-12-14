@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# magma-update — update everything: packages (Btrfs snapshot first when snapper
+# is set up), Flatpak apps and device firmware.
+set -uo pipefail
+O=$'\e[38;2;255;106;0m' B=$'\e[1m' N=$'\e[0m'
+step() { echo; echo "${O}::${N} ${B}$*${N}"; }
+
+step "System packages (Arch + CachyOS + Magma)"
+if command -v snapper >/dev/null && snapper list-configs 2>/dev/null | grep -q root; then
+    echo "   a Btrfs snapshot is taken automatically before the update (snap-pac / limine-snapper-sync)"
+fi
+sudo pacman -Syu
+
+if command -v flatpak >/dev/null; then
+    step "Flatpak apps"
+    flatpak update -y --noninteractive || true
+fi
+
+if command -v fwupdmgr >/dev/null; then
+    step "Firmware"
+    fwupdmgr refresh --force >/dev/null 2>&1 || true
+    fwupdmgr get-updates 2>/dev/null || echo "   no firmware updates"
+fi
+
+if [[ -f /var/run/reboot-required || -f /run/reboot-required ]]; then
+    echo; echo "${O}::${N} a reboot is recommended (new kernel or core libraries)"
+fi
+echo; echo "${O}::${N} ${B}Magma Linux is up to date.${N}"

@@ -1,0 +1,22 @@
+#!/bin/sh
+# Write Magma Linux identity files. Run by pacman hook and package install.
+cat > /etc/os-release.magma <<'OSR'
+NAME="Magma Linux"
+PRETTY_NAME="Magma Linux"
+ID=magma
+ID_LIKE="arch"
+BUILD_ID=rolling
+ANSI_COLOR="38;2;255;106;0"
+LOGO=magma-logo
+DOCUMENTATION_URL="file:///usr/share/doc/magma/README.md"
+OSR
+# /etc/os-release is normally a symlink owned by `filesystem`; replace it with a real file
+rm -f /etc/os-release
+mv /etc/os-release.magma /etc/os-release
+cat > /etc/lsb-release <<'LSB'
+DISTRIB_ID="Magma"
+DISTRIB_RELEASE="rolling"
+DISTRIB_DESCRIPTION="Magma Linux"
+LSB
+# /etc/issue for the TTY login
+printf '\033[38;2;255;106;0mMagma Linux\033[0m \\r (\\l)\n\n' > /etc/issue

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=tcpdump
+Comment=Packet capture
+Icon=utilities-terminal
+TryExec=tcpdump
+Exec=magma-tool-launch "tcpdump --help"
+Terminal=false
+Categories=X-Magma-Sec-sniff;

@@ -1,0 +1,267 @@
+#!/usr/bin/env bash
+# magma-mode — switch Magma Linux between its usage modes.
+# Modes are additive: you can run Daily Use + Gaming + Cybersecurity together.
+set -euo pipefail
+
+MODES=/usr/share/magma/modes
+STATE=/etc/magma/modes/enabled
+HYPR_OVERRIDES=/etc/magma/hyprland/overrides.lua
+LITE_XDG=/etc/xdg/magma-lite
+LITE_ENV=/etc/environment.d/60-magma-lite.conf
+
+if [[ -t 1 ]]; then
+    O=$'\e[38;2;255;106;0m' G=$'\e[32m' R=$'\e[31m' Y=$'\e[33m' D=$'\e[2m' B=$'\e[1m' N=$'\e[0m'
+else
+    O='' G='' R='' Y='' D='' B='' N=''
+fi
+die() { echo "${R}magma-mode:${N} $*" >&2; exit 1; }
+info() { echo "${O}::${N} $*"; }
+need_root() { ((EUID == 0)) || die "this command needs root — try: sudo magma-mode $*"; }
+in_chroot() { systemd-detect-virt --quiet --chroot 2>/dev/null; }
+running() { ! in_chroot && [[ -d /run/systemd/system ]]; }
+
+all_modes() { for f in "$MODES"/*.conf; do basename "$f" .conf; done; }
+exists() { [[ -f $MODES/$1.conf ]]; }
+get() { sed -n "s/^$2=//p" "$MODES/$1.conf"; }
+is_enabled() { grep -qx "$1" "$STATE" 2>/dev/null; }
+enabled_list() { [[ -f $STATE ]] && cat "$STATE" || true; }
+
+mark() {
+    install -d -m 755 "$(dirname "$STATE")"
+    touch "$STATE"
+    if [[ $2 == on ]]; then
+        is_enabled "$1" || echo "$1" >>"$STATE"
+    else
+        sed -i "/^$1\$/d" "$STATE"
+    fi
+}
+
+regular_users() { awk -F: '$3 >= 1000 && $3 < 60000 { print $1 }' /etc/passwd; }
+
+usage() {
+    cat <<EOF
+${B}magma-mode${N} — Magma Linux usage modes
+
+  ${O}list${N}                         all modes and whether they are enabled
+  ${O}info${N} <mode>                  details and package list of a mode
+  ${O}enable${N} <mode>... [--yes] [--no-install]
+                               install a mode's software and apply its tweaks
+  ${O}disable${N} <mode>... [--purge]  revert a mode's tweaks (--purge also removes
+                               its packages when nothing else needs them)
+  ${O}current${N}                      enabled modes, comma separated
+  ${O}blackarch${N} [--yes]            add the BlackArch repository (2,800+ security tools)
+
+Modes: $(all_modes | tr '\n' ' ')
+EOF
+}
+
+# ------------------------------------------------------------------ per-mode tweaks
+
+apply_daily() {
+    if command -v flatpak >/dev/null; then
+        flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo 2>/dev/null \
+            || echo "${Y}note:${N} could not add Flathub now (offline?) — run: flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"
+    fi
+}
+
+apply_gaming() {
+    local level
+    level=$(magma-opsec level 2>/dev/null || echo standard)
+    if [[ $level != standard ]]; then
+        echo "${Y}note:${N} OPSEC level is '$level'. For maximum FPS you may prefer: ${B}sudo magma-opsec level standard${N}"
+    fi
+}
+
+apply_lite() {
+    install -d -m 755 "$LITE_XDG" /etc/environment.d
+    cat >"$LITE_XDG/kdeglobals" <<'EOF'
+[KDE]
+AnimationDurationFactor=0
+EOF
+    cat >"$LITE_XDG/kwinrc" <<'EOF'
+[Plugins]
+blurEnabled=false
+contrastEnabled=false
+slidingpopupsEnabled=false
+kwin4_effect_translucencyEnabled=false
+wobblywindowsEnabled=false
+
+[Compositing]
+LatencyPolicy=High
+EOF
+    cat >"$LITE_XDG/baloofilerc" <<'EOF'
+[Basic Settings]
+Indexing-Enabled=false
+EOF
+    cat >"$LITE_XDG/plasmarc" <<'EOF'
+[PlasmaToolTips]
+Delay=-1
+EOF
+    printf 'XDG_CONFIG_DIRS=%s:/etc/xdg\n' "$LITE_XDG" >"$LITE_ENV"
+    if [[ -f $HYPR_OVERRIDES ]]; then
+        cat >"$HYPR_OVERRIDES" <<'EOF'
+-- Written by `magma-mode enable lite` — removed by `magma-mode disable lite`
+hl.config({
+    animations = { enabled = false },
+    decoration = {
+        blur = { enabled = false },
+        shadow = { enabled = false },
+        inactive_opacity = 1.0,
+    },
+    misc = { vfr = true },
+})
+EOF
+    fi
+    # fewer background services
+    systemctl disable cups.socket cups.service avahi-daemon.service avahi-daemon.socket >/dev/null 2>&1 || true
+    echo "   log out and back in for the Lite desktop settings to apply"
+}
+
+revert_lite() {
+    rm -rf "$LITE_XDG" "$LITE_ENV"
+    if [[ -f $HYPR_OVERRIDES ]]; then
+        printf -- '-- Mode-specific Hyprland overrides (managed by magma-mode). Empty = defaults.\n' >"$HYPR_OVERRIDES"
+    fi
+}
+
+apply_winvm() {
+    # start libvirt's NAT network automatically (works in a chroot too)
+    if [[ -f /etc/libvirt/qemu/networks/default.xml ]]; then
+        install -d /etc/libvirt/qemu/networks/autostart
+        ln -sf ../default.xml /etc/libvirt/qemu/networks/autostart/default.xml
+    fi
+    echo "   next: magma-winvm check   then   magma-winvm create --iso <Windows-10-LTSC.iso>"
+}
+
+# ------------------------------------------------------------------ commands
+
+cmd_list() {
+    local m mark
+    echo "${O}${B}Magma modes${N}"
+    for m in $(all_modes); do
+        if is_enabled "$m"; then mark="${G}● enabled ${N}"; else mark="${D}○ off     ${N}"; fi
+        printf '  %s %-8s %-15s %s\n' "$mark" "$m" "$(get "$m" name)" "${D}$(get "$m" summary)${N}"
+    done
+}
+
+cmd_info() {
+    local m=${1:-}
+    exists "$m" || die "unknown mode '$m'"
+    echo "${O}${B}$(get "$m" name)${N}  ($m)"
+    echo "$(get "$m" description)" | fold -s -w 78
+    echo
+    echo "${B}Packages:${N} $(get "$m" packages)" | fold -s -w 78
+    local s g
+    s=$(get "$m" services); g=$(get "$m" groups)
+    [[ -n $s ]] && echo "${B}Services:${N} $s"
+    [[ -n $g ]] && echo "${B}Groups:${N}   $g"
+    return 0
+}
+
+cmd_enable() {
+    local yes=0 install=1 m
+    local -a modes=()
+    for a in "$@"; do
+        case $a in
+            --yes | -y) yes=1 ;;
+            --no-install) install=0 ;;
+            *) exists "$a" || die "unknown mode '$a' (modes: $(all_modes | tr '\n' ' '))"; modes+=("$a") ;;
+        esac
+    done
+    ((${#modes[@]})) || die "which mode? (modes: $(all_modes | tr '\n' ' '))"
+    need_root enable "${modes[@]}"
+
+    for m in "${modes[@]}"; do
+        info "enabling ${B}$(get "$m" name)${N}"
+        if ((install)); then
+            # shellcheck disable=SC2046
+            local -a pk
+            read -r -a pk <<<"$(get "$m" packages)"
+            if ((${#pk[@]})); then
+                local -a flags=(--needed)
+                ((yes)) && flags+=(--noconfirm)
+                pacman -S "${flags[@]}" "${pk[@]}"
+            fi
+        fi
+        local s g u
+        for s in $(get "$m" services); do
+            systemctl enable "$s" >/dev/null 2>&1 || echo "${Y}note:${N} could not enable $s"
+            if running; then systemctl start "$s" 2>/dev/null || true; fi
+        done
+        for g in $(get "$m" groups); do
+            getent group "$g" >/dev/null || groupadd -r "$g"
+            for u in $(regular_users); do gpasswd -a "$u" "$g" >/dev/null; done
+        done
+        if declare -F "apply_$m" >/dev/null; then "apply_$m"; fi
+        mark "$m" on
+        info "${G}$(get "$m" name) enabled${N}"
+    done
+}
+
+cmd_disable() {
+    local purge=0 m
+    local -a modes=()
+    for a in "$@"; do
+        case $a in
+            --purge) purge=1 ;;
+            *) exists "$a" || die "unknown mode '$a'"; modes+=("$a") ;;
+        esac
+    done
+    ((${#modes[@]})) || die "which mode?"
+    need_root disable "${modes[@]}"
+    for m in "${modes[@]}"; do
+        if declare -F "revert_$m" >/dev/null; then "revert_$m"; fi
+        if ((purge)); then
+            local -a pk inst=()
+            read -r -a pk <<<"$(get "$m" packages)"
+            local p
+            for p in "${pk[@]}"; do pacman -Qq "$p" >/dev/null 2>&1 && inst+=("$p"); done
+            ((${#inst[@]})) && pacman -Rsu "${inst[@]}" || true
+        fi
+        mark "$m" off
+        info "$(get "$m" name) disabled"
+    done
+}
+
+cmd_current() {
+    local l
+    l=$(enabled_list | paste -sd, -)
+    echo "${l:-none}"
+}
+
+cmd_blackarch() {
+    need_root blackarch
+    if grep -q '^\[blackarch\]' /etc/pacman.conf; then
+        info "BlackArch repository already enabled — browse tools with: pacman -Sl blackarch"
+        return
+    fi
+    local yes=0
+    [[ ${1:-} == --yes ]] && yes=1
+    echo "This adds the third-party BlackArch repository (https://blackarch.org) to pacman."
+    echo "It downloads and runs BlackArch's official strap.sh, which installs their signing key."
+    if ((!yes)); then
+        read -r -p "Continue? [y/N] " ans
+        [[ $ans == [yYsS]* ]] || die "cancelled"
+    fi
+    local tmp
+    tmp=$(mktemp -d)
+    curl -fsSL -o "$tmp/strap.sh" https://blackarch.org/strap.sh || die "download failed"
+    bash "$tmp/strap.sh"
+    rm -rf "$tmp"
+    info "${G}BlackArch enabled.${N} Examples:"
+    echo "   sudo pacman -S ffuf nuclei feroxbuster seclists burpsuite responder"
+    echo "   sudo pacman -S blackarch-webapp     # a whole category"
+}
+
+cmd=${1:-list}
+shift || true
+case $cmd in
+    list | ls) cmd_list ;;
+    info) cmd_info "$@" ;;
+    enable | on) cmd_enable "$@" ;;
+    disable | off) cmd_disable "$@" ;;
+    current) cmd_current ;;
+    blackarch) cmd_blackarch "$@" ;;
+    -h | --help | help) usage ;;
+    *) usage; exit 2 ;;
+esac

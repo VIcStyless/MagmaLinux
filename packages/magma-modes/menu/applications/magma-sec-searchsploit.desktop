@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SearchSploit
+Comment=Search Exploit-DB offline
+Icon=utilities-terminal
+TryExec=searchsploit
+Exec=magma-tool-launch "searchsploit -h"
+Terminal=false
+Categories=X-Magma-Sec-exploit;

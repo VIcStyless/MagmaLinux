@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Magma Linux
+Exec=magma-welcome --autostart
+Icon=magma-logo
+Terminal=false
+NoDisplay=true
+X-KDE-autostart-after=panel
+OnlyShowIn=KDE;

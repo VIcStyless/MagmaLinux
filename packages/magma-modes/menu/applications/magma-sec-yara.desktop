@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=YARA
+Comment=Malware pattern matching
+Icon=utilities-terminal
+TryExec=yara
+Exec=magma-tool-launch "yara --help"
+Terminal=false
+Categories=X-Magma-Sec-forensics;

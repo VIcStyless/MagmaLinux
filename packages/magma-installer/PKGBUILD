@@ -1,0 +1,28 @@
+# Maintainer: Magma Linux
+pkgname=magma-installer
+pkgver=1.0.0
+pkgrel=6
+pkgdesc="Magma Linux installer: Calamares configuration, branding and the magmasetup module (live medium only)"
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('cachyos-calamares' 'xorg-xhost' 'magma-branding')
+
+package() {
+    local f="$startdir" a="$startdir/assets"
+    install -Dm644 "$f/calamares/settings.conf" "$pkgdir/etc/calamares/settings.conf"
+    install -Dm644 -t "$pkgdir/etc/calamares/modules" "$f"/calamares/modules/*.conf "$f"/calamares/modules/*.yaml
+    install -Dm644 -t "$pkgdir/usr/lib/calamares/modules/magmasetup" "$f/module-magmasetup/module.desc" "$f/module-magmasetup/main.py"
+
+    local b="$pkgdir/usr/share/calamares/branding/magma"
+    install -Dm644 -t "$b" "$f"/branding/branding.desc "$f"/branding/show.qml "$f"/branding/stylesheet.qss
+    install -Dm644 "$a/magma-logo-256.png" "$b/logo.png"
+    install -Dm644 "$a/magma-logo-64.png"  "$b/icon.png"
+    install -Dm644 "$a/magma-wordmark.png" "$b/welcome.png"
+    install -Dm644 -t "$b" "$a"/slide*.png "$a"/desktop-*.png "$a"/boot-*.png
+
+    install -Dm644 "$f/pacman-target.conf" "$pkgdir/usr/share/magma/installer/pacman-target.conf"
+    install -Dm755 "$f/prepare-target" "$pkgdir/usr/share/magma/installer/prepare-target"
+    install -Dm755 "$f/fix-limine-heading" "$pkgdir/usr/share/magma/installer/fix-limine-heading"
+    install -Dm755 "$f/bin/magma-install" "$pkgdir/usr/bin/magma-install"
+    install -Dm644 "$f/magma-install.desktop" "$pkgdir/usr/share/applications/magma-install.desktop"
+}

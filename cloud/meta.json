@@ -1,0 +1,11 @@
+{
+  "version": {
+    "latest": "2026.12.14",
+    "iso": "https://github.com/VIcStyless/MagmaLinux/releases/latest",
+    "site": "https://vicstyless.github.io/MagmaLinux/"
+  },
+  "news": [
+    {"date": "2026-12-14", "title": "Magma Linux 2026.12.14",
+     "text": "Magma Desktop, Magma Terminal, Magma Store, Android & Windows apps, Vesper Launcher and a signed package repository."}
+  ]
+}

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Start Vesper with WebKitGTK settings that work everywhere: the DMA-BUF
+# renderer crashes in virtual machines and on the NVIDIA driver.
+if systemd-detect-virt -q 2>/dev/null || [ -e /proc/driver/nvidia/version ]; then
+    export WEBKIT_DISABLE_DMABUF_RENDERER=1
+fi
+exec /usr/bin/vesper "$@"

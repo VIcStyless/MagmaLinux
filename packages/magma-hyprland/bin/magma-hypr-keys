@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Show the Magma Hyprland keybindings in rofi (SUPER+F1)
+cat <<'KEYS' | rofi -dmenu -i -p "Keybindings" -theme-str 'window { width: 620px; } listview { lines: 18; }' >/dev/null
+SUPER + Return          Terminal (kitty)
+SUPER + D / Space       App launcher
+SUPER + Q               Close window
+SUPER + E               File manager
+SUPER + B               Browser (LibreWolf)
+SUPER + L               Lock screen
+SUPER + O               OPSEC status
+SUPER + C               Clipboard history
+SUPER + V               Toggle floating
+SUPER + F               Fullscreen
+SUPER + J               Toggle split direction
+SUPER + Arrows          Move focus
+SUPER + SHIFT + Arrows  Swap window
+SUPER + 1..0            Go to workspace
+SUPER + SHIFT + 1..0    Move window to workspace
+SUPER + S               Scratchpad
+SUPER + SHIFT + E       Power menu
+SUPER + Mouse L/R       Move / resize window
+Print                   Screenshot area → clipboard
+SHIFT + Print           Screenshot screen → ~/Pictures
+KEYS

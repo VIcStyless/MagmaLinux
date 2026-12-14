@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# magma-android — run Android apps natively on Magma Linux (Waydroid).
+# The CachyOS kernel ships binder (binderfs), so no extra kernel module is needed.
+set -euo pipefail
+if [[ -t 1 ]]; then O=$'\e[38;2;255;106;0m' B=$'\e[1m' N=$'\e[0m'; else O='' B='' N=''; fi
+info() { echo "${O}::${N} $*"; }
+die() { echo "magma-android: $*" >&2; exit 1; }
+asroot() { if ((EUID == 0)); then "$@"; else sudo "$@"; fi; }
+initialized() { [[ -f /var/lib/waydroid/waydroid.cfg ]]; }
+
+usage() {
+    cat <<USAGE
+${B}magma-android${N} — Android apps on Magma Linux
+
+  ${O}setup${N} [--gapps]      download Android (LineageOS) and prepare the container
+                         (--gapps adds Google Play services)
+  ${O}install${N} <file.apk>   install an APK (double-clicking an .apk does the same)
+  ${O}apps${N}                 list installed Android apps
+  ${O}launch${N} <package>     start an app (e.g. org.fdroid.fdroid)
+  ${O}remove${N} <package>     uninstall an app
+  ${O}show${N}                 open the full Android screen
+  ${O}stop${N}                 stop the Android session
+  ${O}status${N}               container and session status
+USAGE
+}
+
+ensure_session() {
+    initialized || die "Android is not set up yet — run: magma-android setup"
+    asroot systemctl start waydroid-container.service
+    if ! waydroid status 2>/dev/null | grep -q 'Session:.*RUNNING'; then
+        info "starting the Android session..."
+        (waydroid session start >/dev/null 2>&1 &)
+        for _ in $(seq 1 60); do
+            waydroid status 2>/dev/null | grep -q 'Session:.*RUNNING' && break
+            sleep 1
+        done
+    fi
+}
+
+cmd=${1:-status}
+shift || true
+case $cmd in
+    -h | --help | help) usage; exit 0 ;;
+esac
+command -v waydroid >/dev/null || die "Waydroid is not installed — run: sudo magma-mode enable compat"
+
+case $cmd in
+    setup)
+        type=VANILLA
+        [[ ${1:-} == --gapps ]] && type=GAPPS
+        info "preparing Android ($type) — this downloads about 1 GB"
+        asroot systemctl enable --now waydroid-container.service
+        asroot waydroid init -f -s "$type"
+        # let the Android container reach the network through Magma's firewall
+        if command -v ufw >/dev/null && asroot ufw status | grep -q 'Status: active'; then
+            asroot ufw allow in on waydroid0 >/dev/null
+            asroot ufw route allow in on waydroid0 >/dev/null
+            asroot ufw route allow out on waydroid0 >/dev/null
+        fi
+        info "${B}Android is ready.${N} Open it from the menu (Android) or run: magma-android show"
+        if [[ $type == GAPPS ]]; then
+            echo "   to certify Google Play: https://docs.waydro.id/faq/google-play-certification"
+        fi
+        ;;
+    install)
+        apk=${1:?usage: magma-android install <file.apk>}
+        [[ -f $apk ]] || die "no such file: $apk"
+        ensure_session
+        info "installing $(basename "$apk")"
+        waydroid app install "$(realpath "$apk")"
+        if command -v notify-send >/dev/null; then
+            notify-send -i waydroid "Android app installed" "$(basename "$apk")" || true
+        fi
+        ;;
+    apps) ensure_session; waydroid app list | sed -n 's/^packageName: //p' ;;
+    launch) ensure_session; waydroid app launch "${1:?package name}" ;;
+    remove) ensure_session; waydroid app remove "${1:?package name}" ;;
+    show) ensure_session; exec waydroid show-full-ui ;;
+    stop) waydroid session stop 2>/dev/null || true; info "Android session stopped" ;;
+    status)
+        if initialized; then waydroid status; else echo "Android is not set up — run: magma-android setup"; fi ;;
+    *) usage; exit 2 ;;
+esac

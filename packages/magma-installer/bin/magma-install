@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Launch the Magma Linux installer (Calamares) from the live session.
+if ! grep -q archisobasedir /proc/cmdline; then
+    echo "magma-install only runs from the Magma Linux live medium." >&2
+    exit 1
+fi
+# let root draw on the user's session (XWayland) and keep the Wayland socket reachable
+xhost +si:localuser:root >/dev/null 2>&1 || true
+exec sudo --preserve-env=DISPLAY,WAYLAND_DISPLAY,XDG_RUNTIME_DIR,XAUTHORITY,XDG_SESSION_TYPE \
+    env QT_QPA_PLATFORM="xcb;wayland" calamares -D 6 "$@"

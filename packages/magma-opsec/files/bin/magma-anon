@@ -1,0 +1,3 @@
+#!/bin/sh
+# shortcut: magma-anon on|off|status  ==  magma-opsec anon ...
+exec magma-opsec anon "$@"

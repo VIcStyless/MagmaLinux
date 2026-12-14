@@ -1,0 +1,7 @@
+{
+  "launchWithGamemode": true,
+  "defaultMemoryMb": 4096,
+  "defaultJvmArgs": "-XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=37 -XX:+UnlockExperimentalVMOptions -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=16M -XX:G1ReservePercent=20 -XX:InitiatingHeapOccupancyPercent=15 -XX:+AlwaysPreTouch",
+  "javaAutoDownload": true,
+  "checkLauncherUpdates": false
+}
