@@ -59,7 +59,8 @@ Lutris, Heroic, GameMode, MangoHud), winvm (Windows 10 LTSC VM in QEMU/KVM with 
 own ISO and licence), lite (for old PCs). OPSEC tool `magma-opsec`: levels standard/strict/paranoid, firewall (ufw,
 deny incoming), DNS-over-TLS to Quad9, MAC randomisation, Tor mode (`anon on`), VPN kill switch, AppArmor, hardened
 kernel. Updates: `magma-update`, Btrfs snapshots before each update, Limine boot menu with snapshots. Installer:
-Calamares. Vesper (a Minecraft launcher by the project's author) is preinstalled with Microsoft sign-in. Website:
+Calamares. Optional Magma AI agent for the terminal (NOT installed by default): `sudo pacman -S magma-ai`, then `magma-ai` (setup on
+first run: local/offline Ollama, or Groq/Gemini free keys); it asks before every command or file change. Vesper (a Minecraft launcher by the project's author) is preinstalled with Microsoft sign-in. Website:
 https://vicstyless.github.io/MagmaLinux/ (with a browser simulator at /try/). Source: github.com/VIcStyless/MagmaLinux.
 
 FAQ:

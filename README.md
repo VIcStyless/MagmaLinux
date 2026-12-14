@@ -25,6 +25,7 @@ Windows apps and a Windows VM with GPU passthrough.
 | **Android** (`magma-android`) | Waydroid on the CachyOS kernel's binder; double-click an `.apk` |
 | **Windows** (`magma-windows`) | Wine Staging + Proton (umu); double-click an `.exe` |
 | **Windows VM** (`magma-winvm`) | Windows 10 LTSC unattended, de-bloated install in QEMU/KVM, VFIO GPU passthrough helper |
+| **Magma AI** (optional) | not installed by default: `sudo pacman -S magma-ai`. Terminal AI agent — offline with Ollama, or Groq/Gemini free tiers; asks before every command or file change |
 | **Vesper** | the Vesper Minecraft launcher, preinstalled with GameMode and tuned JVM flags |
 | **Installer** | Calamares: desktop, modes, bootloader (Limine/GRUB/systemd-boot), LUKS2 encryption, Btrfs snapshots |
 | **Updates** | GPG-signed `[magma]` repo on GitHub Pages + mirror on Fly.io |
@@ -46,6 +47,7 @@ magma-winvm check                       # GPU / IOMMU report
 magma-winvm create --iso Win10-LTSC.iso # unattended Windows VM
 magma-update                            # packages + Flatpaks + firmware
 magma-wallpaper wallpaper-MagmaVolcano.png
+sudo pacman -S magma-ai && magma-ai     # optional AI agent (setup on first run)
 ```
 
 ## Repository layout

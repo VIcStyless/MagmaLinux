@@ -50,7 +50,7 @@ else
     msg "Signing key not found — packages will be UNSIGNED"
 fi
 
-for pkg in magma-keyring magma-branding magma-opsec magma-modes magma-compat magma-terminal magma-desktop magma-store magma-winvm vesper-launcher magma-hyprland magma-welcome magma-installer magma-base; do
+for pkg in magma-keyring magma-ai magma-branding magma-opsec magma-modes magma-compat magma-terminal magma-desktop magma-store magma-winvm vesper-launcher magma-hyprland magma-welcome magma-installer magma-base; do
     msg "Building $pkg"
     (
         cd "$ROOT/packages/$pkg"

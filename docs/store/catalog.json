@@ -12,15 +12,28 @@
   "Security",
   "Windows",
   "Android",
+  "AI",
   "System"
  ],
  "apps": [
+  {
+   "id": "magma-ai",
+   "name": "Magma AI",
+   "category": "AI",
+   "icon": "utilities-terminal",
+   "summary": "Optional AI agent for your terminal — runs offline with Ollama or on free cloud tiers; asks before every action",
+   "source": {
+    "type": "pacman",
+    "id": "magma-ai"
+   },
+   "featured": true
+  },
   {
    "id": "librewolf",
    "name": "LibreWolf",
    "category": "Internet",
    "icon": "librewolf",
-   "summary": "Privacy-hardened Firefox fork \u2014 Magma's default browser",
+   "summary": "Privacy-hardened Firefox fork — Magma's default browser",
    "source": {
     "type": "pacman",
     "id": "librewolf"
@@ -332,7 +345,7 @@
    "name": "Vesper Launcher",
    "category": "Games",
    "icon": "vesper",
-   "summary": "Minecraft launcher by VicStyles \u2014 tuned for Magma",
+   "summary": "Minecraft launcher by VicStyles — tuned for Magma",
    "source": {
     "type": "pacman",
     "id": "vesper-launcher"

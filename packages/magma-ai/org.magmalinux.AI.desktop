@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Magma AI
+GenericName=AI assistant
+Comment=Ask, explain and fix things on your system — every action needs your approval
+Exec=magma-ai
+Terminal=true
+Icon=utilities-terminal
+Categories=Utility;System;
+Keywords=ai;assistant;agent;chat;llm;help;

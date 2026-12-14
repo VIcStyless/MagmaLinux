@@ -1,0 +1,17 @@
+# Maintainer: Magma Linux
+pkgname=magma-ai
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Magma AI: optional terminal AI agent (local/offline with Ollama, or free cloud tiers); every action needs your approval"
+arch=('any')
+license=('GPL-3.0-or-later')
+depends=('python' 'bash')
+optdepends=('ollama: private offline AI on this computer (CPU)'
+            'ollama-cuda: offline AI on NVIDIA GPUs'
+            'ollama-rocm: offline AI on AMD GPUs'
+            'magma-terminal: launcher opens in Magma Terminal')
+
+package() {
+    install -Dm755 "$startdir/magma-ai.py" "$pkgdir/usr/bin/magma-ai"
+    install -Dm644 "$startdir/org.magmalinux.AI.desktop" "$pkgdir/usr/share/applications/org.magmalinux.AI.desktop"
+}
