@@ -31,43 +31,14 @@ import layout
 log = logging.getLogger("magma-discord")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 
-REPO = "VIcStyless/MagmaLinux"
-SITE = "https://vicstyless.github.io/MagmaLinux/"
-CLOUD = "https://magma-linux.fly.dev"
-RELEASES_API = f"https://api.github.com/repos/{REPO}/releases"
-REPO_DB = f"{CLOUD}/repo/x86_64/magma.db"
-ICON_URL = f"{SITE}assets/magma-logo-512.png"
-ORANGE = discord.Colour(layout.ORANGE)
+from common import *  # noqa: F401,F403 — shared constants and helpers
+from common import afetch, channel, embed, is_staff, mention, parse_repo, role
+import features
+import store
 
 
-def fetch(url, timeout=15):
-    req = urllib.request.Request(url, headers={"User-Agent": "magma-discord-bot", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return r.read()
-
-
-async def afetch(url, timeout=15):
-    return await asyncio.to_thread(fetch, url, timeout)
-
-
-def embed(title, description=None, colour=ORANGE, url=None):
-    e = discord.Embed(title=title, description=description, colour=colour, url=url)
-    e.set_footer(text="Magma Linux", icon_url=ICON_URL)
-    return e
-
-
-def channel(guild, name):
-    return discord.utils.get(guild.channels, name=name)
-
-
-def role(guild, name):
-    return discord.utils.get(guild.roles, name=name)
-
-
-def is_staff(member):
-    return isinstance(member, discord.Member) and (
-        member.guild_permissions.administrator
-        or any(r.name in layout.STAFF_ROLES for r in member.roles))
+# never let user text make the bots ping @everyone/@here (they are administrators)
+SAFE_MENTIONS = discord.AllowedMentions(everyone=False, roles=False, users=True, replied_user=False)
 
 
 # ============================================================== Magma
@@ -102,13 +73,18 @@ class Magma(discord.Client):
     def __init__(self):
         intents = discord.Intents.default()
         intents.members = True
-        super().__init__(intents=intents)
+        super().__init__(intents=intents, allowed_mentions=SAFE_MENTIONS)
         self.tree = app_commands.CommandTree(self)
         self.catalog = {"apps": []}
+        self.peer = None                 # Magma Sentinel (reads message content for the Hall of Lava)
         register_magma_commands(self)
+        features.register(self)
 
     async def setup_hook(self):
-        self.add_view(RolePicker())
+        for v in (RolePicker(), features.TryPanel(), features.TicketPanel(), features.TicketControls(),
+                  features.BugPanel(), features.IdeaPanel()):
+            self.add_view(v)
+        await features.refresh_sim()
         await self.tree.sync()
         self.watch.start()
 
@@ -131,8 +107,27 @@ class Magma(discord.Client):
             e = embed(f"Welcome, {member.display_name}! 🌋",
                       f"Glad to have you here. Read {mention(member.guild, 'rules')}, then press **I accept** in "
                       f"{mention(member.guild, 'verify')} to unlock the server.")
-            e.set_thumbnail(url=member.display_avatar.url)
-            await ch.send(content=member.mention, embed=e, allowed_mentions=discord.AllowedMentions(users=True))
+            number = sum(not m.bot for m in member.guild.members)
+            png = await asyncio.to_thread(features.cards.welcome_card, member.display_name,
+                                          await features.avatar_bytes(member), number, member.guild.name)
+            e.set_image(url="attachment://welcome.png")
+            await ch.send(content=member.mention, embed=e, file=discord.File(png, "welcome.png"),
+                          allowed_mentions=discord.AllowedMentions(users=True))
+
+    async def on_message(self, msg):
+        await features.on_message_xp(msg)
+
+    async def on_voice_state_update(self, member, before, after):
+        try:
+            await features.on_voice(member, before, after)
+        except discord.HTTPException as e:
+            log.warning("temp room: %s", e)
+
+    async def on_raw_reaction_add(self, payload):
+        try:
+            await features.on_reaction(self, payload)
+        except discord.HTTPException as e:
+            log.warning("hall of lava: %s", e)
 
     # ---------------------------------------------------------- watchers
     @tasks.loop(minutes=10)
@@ -143,15 +138,11 @@ class Magma(discord.Client):
                 await post_package_updates(g)
             except Exception:  # noqa: BLE001 — a network hiccup must not kill the loop
                 log.exception("watcher failed for %s", g.name)
+        await features.periodic(self)
 
     @watch.before_loop
     async def before_watch(self):
         await self.wait_until_ready()
-
-
-def mention(guild, name):
-    ch = channel(guild, name)
-    return ch.mention if ch else f"#{name}"
 
 
 def overwrites_for(guild, mode):
@@ -248,9 +239,18 @@ async def build_server(bot, guild, sync=False):
         log.warning("guild edit: %s", e)
 
     # keep Member and the self roles at the bottom so both bots can hand them out
-    low = [role(guild, n) for n in [layout.MEMBER_ROLE, *layout.SELF_ROLES]]
     try:
-        await guild.edit_role_positions({r: 1 for r in low if r}, reason="Magma setup")
+        await features.build_extras(bot, guild)
+    except discord.HTTPException as e:
+        log.warning("extras: %s", e)
+    # bottom-up: self roles, Member, Heat levels (their colours show), other bots (Sentinel must sit above
+    # Member to hand it out), then staff and Magma itself
+    order = [*layout.SELF_ROLES, layout.MEMBER_ROLE, *(n for n, _c in layout.LEVEL_ROLES.values())]
+    stack = [role(guild, n) for n in order]
+    stack += [r for r in guild.roles if r.managed and r.is_bot_managed() and r != guild.me.top_role]
+    positions = {r: i for i, r in enumerate((r for r in stack if r), start=1)}
+    try:
+        await guild.edit_role_positions(positions, reason="Magma setup")
     except discord.HTTPException as e:
         log.warning("role positions: %s", e)
 
@@ -334,17 +334,6 @@ async def post_new_releases(guild):
         ann = channel(guild, "announcements")
         if ann:
             await ann.send(embed=embed(f"Magma Linux {tag} is out!", f"{rel['html_url']}"))
-
-
-def parse_repo(db_bytes):
-    pkgs = {}
-    with tarfile.open(fileobj=io.BytesIO(db_bytes)) as tf:
-        for m in tf.getmembers():
-            if m.name.endswith("/desc"):
-                text = tf.extractfile(m).read().decode()
-                fields = dict(re.findall(r"%(\w+)%\n([^\n]*)", text))
-                pkgs[fields.get("NAME")] = (fields.get("VERSION"), fields.get("DESC", ""))
-    return pkgs
 
 
 async def post_package_updates(guild):
@@ -500,17 +489,83 @@ class VerifyView(discord.ui.View):
         r = role(inter.guild, layout.MEMBER_ROLE)
         if r is None:
             return await inter.response.send_message("The Member role is missing — ping the team.", ephemeral=True)
-        age = discord.utils.utcnow() - inter.user.created_at
-        if age.total_seconds() < 24 * 3600:
-            await Sentinel.instance.modlog(inter.guild, "🆕 Very new account verified",
-                                           f"{inter.user.mention} — account is {int(age.total_seconds() // 3600)} h old")
-        await inter.user.add_roles(r, reason="accepted the rules")
-        await inter.response.send_message("Welcome in! 🌋 Pick some roles in #roles.", ephemeral=True)
+        if r in inter.user.roles:
+            return await inter.response.send_message("You are already verified 🌋", ephemeral=True)
+        wait = CAPTCHA_LOCK.get(inter.user.id, 0) - time.monotonic()
+        if wait > 0:
+            return await inter.response.send_message(f"Too many wrong answers — try again in {int(wait)} s.",
+                                                     ephemeral=True)
+        v = CaptchaView(inter.user.id)
+        await inter.response.send_message(v.question, view=v, ephemeral=True)
+
+
+CAPTCHA = [("lava", "🌋"), ("water", "🌊"), ("a tree", "🌲"), ("snow", "❄️"), ("a rocket", "🚀"), ("a cat", "🐱")]
+CAPTCHA_LOCK = {}
+CAPTCHA_FAILS = defaultdict(int)
+
+
+class CaptchaView(discord.ui.View):
+    """One-click human check: press the picture that matches the word."""
+
+    def __init__(self, user_id):
+        super().__init__(timeout=120)
+        import random
+        options = random.sample(CAPTCHA, 4)
+        word, self.answer = random.choice(options)
+        self.question = f"Last step: press the picture of **{word}**."
+        for _w, emoji in options:
+            b = discord.ui.Button(emoji=emoji, style=discord.ButtonStyle.secondary)
+            b.callback = self.make_cb(emoji)
+            self.add_item(b)
+
+    def make_cb(self, emoji):
+        async def cb(inter: discord.Interaction):
+            if emoji != self.answer:
+                CAPTCHA_FAILS[inter.user.id] += 1
+                if CAPTCHA_FAILS[inter.user.id] >= 3:
+                    CAPTCHA_LOCK[inter.user.id] = time.monotonic() + 300
+                    CAPTCHA_FAILS[inter.user.id] = 0
+                    await Sentinel.instance.modlog(inter.guild, "🤖 Failed verification",
+                                                   f"{inter.user.mention} failed the check 3 times")
+                    return await inter.response.edit_message(content="Wrong again — wait 5 minutes.", view=None)
+                v = CaptchaView(inter.user.id)
+                return await inter.response.edit_message(content="Not quite. " + v.question, view=v)
+            r = role(inter.guild, layout.MEMBER_ROLE)
+            age = discord.utils.utcnow() - inter.user.created_at
+            if age.total_seconds() < 24 * 3600:
+                await Sentinel.instance.modlog(inter.guild, "🆕 Very new account verified",
+                                               f"{inter.user.mention} — account is {int(age.total_seconds() // 3600)} h old")
+            await inter.user.add_roles(r, reason="accepted the rules + passed the check")
+            CAPTCHA_FAILS.pop(inter.user.id, None)
+            await inter.response.edit_message(content="Welcome in! 🌋 Pick some roles in #roles and try `/try`.",
+                                              view=None)
+        return cb
 
 
 SCAM = re.compile(r"(free\s+nitro|nitro\s+for\s+free|steam\s*gift|discord(?:\.gift|-nitro|nitro\.)|"
                   r"airdrop.*(?:claim|wallet)|claim\s+your\s+(?:prize|reward)|@everyone.*https?://)", re.I)
 INVITE = re.compile(r"(discord\.gg|discord(?:app)?\.com/invite)/\w+", re.I)
+URL_HOST = re.compile(r"https?://([^/\s:]+)", re.I)
+TRUSTED = ["discord.com", "discord.gg", "discordapp.com", "discord.gift", "steamcommunity.com", "steampowered.com",
+           "github.com", "archlinux.org", "microsoft.com", "minecraft.net", "paypal.com", "google.com"]
+
+
+def lookalike(text):
+    """A domain that imitates a trusted one (dlscord.com, steamcomunity.ru, xn--…) -> the domain."""
+    import difflib
+    for host in URL_HOST.findall(text):
+        host = host.lower().rstrip(".")
+        if host.startswith("xn--") or ".xn--" in host:
+            return host
+        base = ".".join(host.split(".")[-2:])
+        if base in TRUSTED:
+            continue
+        for t in TRUSTED:
+            name, tname = base.split(".")[0], t.split(".")[0]
+            if difflib.SequenceMatcher(None, base, t).ratio() >= 0.8 or (
+                    len(tname) > 4 and name != tname and difflib.SequenceMatcher(None, name, tname).ratio() >= 0.85):
+                return host
+    return None
 
 
 class Sentinel(discord.Client):
@@ -520,16 +575,16 @@ class Sentinel(discord.Client):
         intents = discord.Intents.default()
         intents.members = True
         intents.message_content = True
-        super().__init__(intents=intents)
+        super().__init__(intents=intents, allowed_mentions=SAFE_MENTIONS)
         Sentinel.instance = self
         self.tree = app_commands.CommandTree(self)
         self.msgs = defaultdict(lambda: deque(maxlen=8))
         self.joins = defaultdict(lambda: deque(maxlen=20))
-        self.warnings = defaultdict(list)
         register_sentinel_commands(self)
 
     async def setup_hook(self):
         self.add_view(VerifyView())
+        self.tree.add_command(app_commands.ContextMenu(name="Report to moderators", callback=self.report))
         await self.tree.sync()
         self.verify_watch.start()
 
@@ -593,13 +648,27 @@ class Sentinel(discord.Client):
         await self.modlog(member.guild, "⬅️ Member left", f"`{member}`")
 
     # ---------------------------------------------------------- messages
+    async def report(self, inter: discord.Interaction, message: discord.Message):
+        await inter.response.send_modal(ReportModal(message))
+
     async def on_message(self, msg: discord.Message):
-        if msg.author.bot or not msg.guild or is_staff(msg.author):
+        if msg.author.bot or not msg.guild:
+            return
+        if msg.channel.name == "showcase" and any((a.content_type or "").startswith(("image/", "video/"))
+                                                   for a in msg.attachments):
+            try:
+                await msg.add_reaction("🔥")
+            except discord.HTTPException:
+                pass
+        if is_staff(msg.author):
             return
         a = msg.author
         reason = None
+        fake = lookalike(msg.content)
         if SCAM.search(msg.content):
             reason, mins = "scam/phishing pattern", 60
+        elif fake:
+            reason, mins = f"lookalike domain `{fake}`", 60
         elif INVITE.search(msg.content):
             reason, mins = "invite link", 0
         elif len(msg.mentions) + len(msg.role_mentions) >= 5:
@@ -628,6 +697,16 @@ class Sentinel(discord.Client):
 
     async def on_message_delete(self, msg):
         if msg.guild and not msg.author.bot:
+            pinged = [m for m in msg.mentions if not m.bot and m != msg.author] + list(msg.role_mentions)
+            if pinged and (discord.utils.utcnow() - msg.created_at).total_seconds() < 120:
+                try:
+                    await msg.channel.send(embed=discord.Embed(
+                        title="👻 Ghost ping", colour=discord.Colour.dark_grey(),
+                        description=f"{msg.author.mention} mentioned {', '.join(p.mention for p in pinged)} "
+                                    f"and deleted the message:\n> {(msg.content or '')[:300]}"),
+                        allowed_mentions=discord.AllowedMentions.none())
+                except discord.HTTPException:
+                    pass
             await self.modlog(msg.guild, "🗑️ Message deleted",
                               f"{msg.author.mention} in {msg.channel.mention}\n```{(msg.content or '(no text)')[:900]}```")
 
@@ -648,8 +727,7 @@ def register_sentinel_commands(bot):
     @tree.command(description="Warn a member")
     @staff_only
     async def warn(inter: discord.Interaction, member: discord.Member, reason: str):
-        bot.warnings[(inter.guild.id, member.id)].append(reason)
-        n = len(bot.warnings[(inter.guild.id, member.id)])
+        n = store.add_warn(inter.guild.id, member.id, inter.user.id, reason)
         try:
             await member.send(f"You were warned in **{inter.guild.name}**: {reason}")
         except discord.HTTPException:
@@ -659,6 +737,22 @@ def register_sentinel_commands(bot):
         if n >= 3:
             await member.timeout(datetime.timedelta(hours=1), reason="3 warnings")
             await bot.modlog(inter.guild, "⏳ Auto timeout", f"{member.mention} reached 3 warnings — 1 h timeout")
+
+    @tree.command(description="List a member's warnings")
+    @staff_only
+    async def warnings(inter: discord.Interaction, member: discord.Member):
+        rows = store.warns(inter.guild.id, member.id)
+        text = "\n".join(f"**{i}.** <t:{int(ts)}:R> by <@{mod}> — {reason}" for i, (mod, reason, ts) in
+                         enumerate(rows, 1)) or "No warnings 🎉"
+        await inter.response.send_message(embed=embed(f"Warnings · {member.display_name}", text[:4000]),
+                                          ephemeral=True)
+
+    @tree.command(description="Clear a member's warnings")
+    @app_commands.default_permissions(administrator=True)
+    async def clearwarns(inter: discord.Interaction, member: discord.Member):
+        store.clear_warns(inter.guild.id, member.id)
+        await inter.response.send_message(f"Cleared the warnings of {member.mention}.", ephemeral=True)
+        await bot.modlog(inter.guild, "🧽 Warnings cleared", f"{member.mention} by {inter.user.mention}")
 
     @tree.command(description="Time out a member")
     @staff_only
@@ -705,6 +799,24 @@ def register_sentinel_commands(bot):
         await inter.response.send_message(f"🐢 Slowmode: {seconds}s", ephemeral=True)
 
 
+class ReportModal(discord.ui.Modal, title="Report to moderators"):
+    reason = discord.ui.TextInput(label="What is wrong with this message?", style=discord.TextStyle.paragraph,
+                                  max_length=500)
+
+    def __init__(self, message):
+        super().__init__()
+        self.message = message
+
+    async def on_submit(self, inter: discord.Interaction):
+        m = self.message
+        await Sentinel.instance.modlog(
+            inter.guild, "🚩 Message reported",
+            f"**Reporter:** {inter.user.mention}\n**Author:** {m.author.mention} in {m.channel.mention} "
+            f"[jump]({m.jump_url})\n**Reason:** {self.reason.value}\n```{(m.content or '(no text)')[:1200]}```",
+            discord.Colour.red())
+        await inter.response.send_message("Thanks — the moderators have been told. 🛡️", ephemeral=True)
+
+
 # ============================================================== main
 
 async def main():
@@ -712,7 +824,9 @@ async def main():
     sentinel_token = os.environ.get("SENTINEL_TOKEN")
     if not magma_token or not sentinel_token:
         raise SystemExit("set MAGMA_TOKEN and SENTINEL_TOKEN")
-    await asyncio.gather(Magma().start(magma_token), Sentinel().start(sentinel_token))
+    magma, sentinel = Magma(), Sentinel()
+    magma.peer = sentinel
+    await asyncio.gather(magma.start(magma_token), sentinel.start(sentinel_token))
 
 
 if __name__ == "__main__":

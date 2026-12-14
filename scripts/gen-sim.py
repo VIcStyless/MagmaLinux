@@ -92,7 +92,7 @@ help_text = f"""{O}{B}Magma simulator{N} — try these:
 
 C = {
     "help": {"out": help_text},
-    "fastfetch": {"out": fastfetch},
+    "fastfetch": {"out": fastfetch, "discord_out": "\n".join(info)},
     "neofetch": {"alias": "fastfetch"},
     "magma-opsec": {"alias": "magma-opsec status"},
     "magma-opsec status": {"out": status},
@@ -221,5 +221,6 @@ data = {
 }
 out = ROOT / "docs/try/commands.json"
 out.parent.mkdir(parents=True, exist_ok=True)
-out.write_text(json.dumps(data, ensure_ascii=False, indent=1))
-print("wrote", out, len(C), "commands")
+for out in (out, ROOT / "discord/sim_commands.json"):
+    out.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    print("wrote", out, len(C), "commands")

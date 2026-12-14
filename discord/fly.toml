@@ -8,3 +8,8 @@ primary_region = "fra"
 [[vm]]
   size = "shared-cpu-1x"
   memory = "256mb"
+
+# Heat levels, warnings, tickets state, Hall of Lava (SQLite)
+[mounts]
+  source = "magma_discord_data"
+  destination = "/data"

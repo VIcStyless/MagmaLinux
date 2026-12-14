@@ -42,7 +42,9 @@ CATEGORIES = [
     ("💬 COMMUNITY", [
         ("general", "text", "Talk about anything Magma", "member"),
         ("introductions", "text", "Say hi and show your setup", "member"),
-        ("showcase", "text", "Screenshots, rices and wallpapers", "member"),
+        ("showcase", "text", "Screenshots, rices and wallpapers — 🔥 the best ones", "member"),
+        ("hall-of-lava", "text", "Messages that got 🔥🔥🔥 from the community", "readonly"),
+        ("try-magma", "text", "Try Magma Linux right here: /try opens a simulated Magma Terminal", "member"),
         ("off-topic", "text", "Everything else", "member"),
         ("español", "text", "Comunidad hispanohablante", "member"),
     ]),
@@ -51,6 +53,7 @@ CATEGORIES = [
         ("hardware-and-drivers", "text", "GPUs, Wi-Fi, laptops", "member"),
         ("android-and-windows", "text", "Waydroid, Wine, Proton and the Windows VM", "member"),
         ("gaming", "text", "Steam, Proton, GameMode, Vesper", "member"),
+        ("help-desk", "text", "Open a private support ticket — press the button", "readonly"),
         ("faq", "text", "Answers to common questions — try /faq", "readonly"),
     ]),
     ("🛡️ SECURITY", [
@@ -67,6 +70,7 @@ CATEGORIES = [
         ("vesper-minecraft", "text", "The Vesper Minecraft launcher", "member"),
     ]),
     ("🔊 VOICE", [
+        (CREATE_ROOM := "➕ Create a room", "voice", None, "member"),
         ("Lounge", "voice", None, "member"),
         ("Gaming", "voice", None, "member"),
         ("Support", "voice", None, "member"),
@@ -115,3 +119,51 @@ FAQ = {
                "Vesper comes preinstalled. Sign in with your Microsoft account under Accounts; "
                "offline play needs a licensed account."),
 }
+
+# Live statistics shown as locked voice channels at the top of the server
+STATS_CATEGORY = "📊 MAGMA LIVE"
+
+# Heat levels: chatting earns Heat (XP); these roles are handed out automatically
+LEVEL_ROLES = {
+    5: ("🔥 Ember", 0xFF8A32),
+    10: ("🌋 Lava", 0xFF6A00),
+    20: ("🪨 Obsidian", 0x9B6BFF),
+    35: ("☄️ Volcano", 0xFF3B3B),
+}
+
+# words in a support ticket -> FAQ entries to suggest straight away
+FAQ_KEYWORDS = {
+    "download": ["download", "iso", "part-aa", "part-ab", "join the parts"],
+    "requirements": ["requirement", "ram", "how much disk", "minimum"],
+    "usb": ["usb", "ventoy", "etcher", "rufus", "flash", "bootable"],
+    "nvidia": ["nvidia", "gpu", "driver", "geforce", "black screen", "chwd"],
+    "android": ["android", "waydroid", "apk", "play store", "gapps"],
+    "windows": ["windows", "wine", ".exe", "proton", "winvm", "exe"],
+    "tor": ["tor", "anonymous", "anon", "onion"],
+    "update": ["update", "upgrade", "pacman -syu", "outdated"],
+    "modes": ["mode", "gaming", "cyber", "lite", "kali"],
+    "vesper": ["vesper", "minecraft", "microsoft login", "launcher"],
+}
+
+TIPS = [
+    "`magma-opsec status` shows your whole privacy setup at a glance — firewall, DNS, MAC, Tor and kill switch.",
+    "Going somewhere sketchy? `sudo magma-opsec anon on` routes *everything* through Tor and blocks leaks.",
+    "Every `magma-update` takes a Btrfs snapshot first. Broke something? Pick an older snapshot in the boot menu.",
+    "Double-click any `.apk` to install it in Android (after `magma-android setup` once).",
+    "Windows game? `magma-windows proton game.exe` runs it with Proton and GameMode.",
+    "Press **Super + Space** in Magma Desktop to open the launcher; type to search apps.",
+    "`sudo magma-mode enable gaming` adds Steam, Lutris, Heroic, MangoHud and GameMode in one go.",
+    "Magma Store installs Arch, Flathub, Android and Windows apps from one place.",
+    "`magma-winvm check` tells you if your PC can give a GPU straight to a Windows VM.",
+    "On a VPN? `sudo magma-opsec killswitch on` — if the VPN drops, nothing leaks.",
+    "The paranoid level disables SMT, locks down the kernel and keeps logs in RAM only: `sudo magma-opsec level paranoid`.",
+    "Want BlackArch's 2800+ tools on top of the cyber mode? `sudo magma-mode blackarch`.",
+    "Wi-Fi gets a new random MAC on every connection. Need one right now? `sudo magma-opsec mac new`.",
+    "Change the wallpaper with `magma-wallpaper <file>` — six originals ship in /usr/share/backgrounds/magma.",
+    "Vesper comes with GameMode and tuned Java flags for Minecraft — just sign in and play.",
+    "Try Magma without installing anything: /try here, or the simulator on the website.",
+    "The hostname is always `magma` on purpose: it never leaks your name to the network.",
+    "`fastfetch` in Magma Terminal shows the lava block logo. Show off your setup in #showcase!",
+    "Old laptop? `sudo magma-mode enable lite` turns off effects and indexing.",
+    "Magma's repo is GPG-signed and mirrored on Fly.io — updates keep working if GitHub is down.",
+]
