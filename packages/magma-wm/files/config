@@ -1,0 +1,102 @@
+# ============================================================
+#  magma-wm — Magma Desktop compositor configuration
+#  Your copy: ~/.config/magma-wm/config  (reload: SUPER+SHIFT+R)
+#  Cheat-sheet: SUPER+F1     Control from scripts: magmactl
+# ============================================================
+
+# ---- look
+border 2
+titlebar_height 30
+gap 8
+font Inter Semi-Bold 10
+color_active #ff6a00
+color_inactive #3a2a24
+color_title #1a110e
+color_text #f0e6e0
+
+# ---- input (the keyboard layout chosen in the installer is used automatically)
+# keyboard_layout es
+# keyboard_variant
+# keyboard_options caps:escape
+repeat_rate 30
+repeat_delay 400
+tap_to_click on
+natural_scroll off
+focus_follows_mouse off
+
+# ---- autostart
+autostart magma-session-init
+autostart magma-shell
+autostart mako
+autostart /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
+autostart swayidle -w timeout 600 'loginctl lock-session' timeout 900 'magmactl dpms off' resume 'magmactl dpms on' lock 'magma-lock' before-sleep 'loginctl lock-session'
+autostart wl-paste --watch cliphist store
+autostart magma-welcome --autostart
+
+# ---- apps
+bind SUPER_TAP exec magma-shell launcher
+bind SUPER+Space exec magma-shell launcher
+bind SUPER+Return exec magma-terminal
+bind SUPER+e exec dolphin
+bind SUPER+b exec librewolf
+bind SUPER+s exec magma-store
+bind SUPER+v exec magma-clipboard
+bind SUPER+F1 exec magma-shell keys
+bind SUPER+Escape exec magma-shell power
+bind SUPER+l exec magma-lock
+bind Print exec magma-screenshot area
+bind SHIFT+Print exec magma-screenshot screen
+
+# ---- windows
+bind SUPER+q close
+bind ALT+F4 close
+bind SUPER+SHIFT+q kill
+bind SUPER+f fullscreen
+bind F11 fullscreen
+bind SUPER+Up maximize
+bind SUPER+Down snap-down
+bind SUPER+Left snap-left
+bind SUPER+Right snap-right
+bind SUPER+h minimize
+bind SUPER+c center
+bind SUPER+t toggle-tiling
+bind SUPER+g toggle-floating
+bind ALT+Tab cycle
+bind ALT+SHIFT+Tab cycle-back
+
+# ---- workspaces
+bind SUPER+1 workspace 1
+bind SUPER+2 workspace 2
+bind SUPER+3 workspace 3
+bind SUPER+4 workspace 4
+bind SUPER+5 workspace 5
+bind SUPER+6 workspace 6
+bind SUPER+7 workspace 7
+bind SUPER+8 workspace 8
+bind SUPER+9 workspace 9
+bind SUPER+SHIFT+1 move-to 1
+bind SUPER+SHIFT+2 move-to 2
+bind SUPER+SHIFT+3 move-to 3
+bind SUPER+SHIFT+4 move-to 4
+bind SUPER+SHIFT+5 move-to 5
+bind SUPER+SHIFT+6 move-to 6
+bind SUPER+SHIFT+7 move-to 7
+bind SUPER+SHIFT+8 move-to 8
+bind SUPER+SHIFT+9 move-to 9
+bind SUPER+CTRL+Right workspace-next
+bind SUPER+CTRL+Left workspace-prev
+
+# ---- session
+bind SUPER+SHIFT+r reload
+bind SUPER+SHIFT+e exit
+
+# ---- media and brightness keys
+bind XF86AudioRaiseVolume exec wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+
+bind XF86AudioLowerVolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bind XF86AudioMute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bind XF86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+bind XF86MonBrightnessUp exec brightnessctl set 5%+
+bind XF86MonBrightnessDown exec brightnessctl set 5%-
+bind XF86AudioPlay exec playerctl play-pause
+bind XF86AudioNext exec playerctl next
+bind XF86AudioPrev exec playerctl previous

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Run once by magma-wm at start: hand the session environment to D-Bus / systemd user services
+# (portals, polkit, notifications) so screen sharing and file pickers work.
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP \
+    XDG_SESSION_TYPE XDG_SESSION_DESKTOP MAGMA_WM_SOCK QT_QPA_PLATFORM 2>/dev/null
+systemctl --user import-environment WAYLAND_DISPLAY DISPLAY XDG_CURRENT_DESKTOP MAGMA_WM_SOCK 2>/dev/null
+systemctl --user restart xdg-desktop-portal.service 2>/dev/null &
+exit 0

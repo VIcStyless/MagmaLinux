@@ -17,7 +17,7 @@ Windows apps and a Windows VM with GPU passthrough.
 | | |
 |---|---|
 | **Base** | Arch Linux + CachyOS kernel and x86-64-v3/v4 optimized repos (auto-detected), rolling release |
-| **Magma Desktop** | our own shell (`magma-shell`: top bar, dock, launcher, power menu) on Hyprland. KDE Plasma (Magma Dark) and classic Hyprland also available |
+| **Magma Desktop** | our own desktop: **magma-wm**, Magma's own Wayland compositor (C, wlroots; not a fork) with Magma title bars, 9 workspaces, one-key tiling, session lock and a JSON IPC (`magmactl`), plus **magma-shell** (top bar, dock, launcher, wallpaper, clipboard history). Also: KDE Plasma (Magma Dark) and **Hyprland (Magma preset)** |
 | **Magma Terminal** | our own terminal (GTK + VTE): tabs, drop-down mode, search, OPSEC badge |
 | **Magma Store** | Arch/CachyOS, Flathub, Android (F-Droid) and Windows apps in one place |
 | **Modes** (`magma-mode`) | Daily Use, Android & Windows apps, Cybersecurity, Gaming, Windows VM, Lite — additive, switchable any time |
@@ -56,7 +56,7 @@ sudo pacman -S magma-ai && magma-ai     # optional AI agent (setup on first run)
 archiso/       live ISO profile (archiso, rootless build)
 branding/      logo, wallpapers, slides (generate.py, pixel.py)
 packages/      PKGBUILDs: magma-{base,branding,opsec,modes,compat,desktop,terminal,store,
-               welcome,installer,winvm,hyprland,keyring}, vesper-launcher
+               welcome,installer,winvm,hyprland,keyring,wm,ai}, vesper-launcher
 cloud/         magma-cloud server (Fly.io): store catalog, repo mirror, opt-in stats
 discord/       Discord bots: Magma (builds the server, releases, /download /status /store)
                and Magma Sentinel (verification, anti-spam/raid/scam, mod log) — setup.sh

@@ -21,7 +21,11 @@ konsole dolphin ark kate kcalc gwenview okular spectacle ffmpegthumbs
 kdegraphics-thumbnailers partitionmanager filelight kio-admin print-manager
 sddm sddm-kcm tesseract-data-eng""".split()
 
-HYPRLAND = """magma-desktop hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprlock hypridle
+MAGMA = """magma-desktop magma-wm mako swaylock swayidle polkit-gnome xdg-desktop-portal-wlr
+xdg-desktop-portal-gtk grim slurp wl-clipboard cliphist libnotify brightnessctl playerctl
+network-manager-applet pavucontrol nwg-look dolphin qt5-wayland qt6-wayland xorg-xwayland sddm""".split()
+
+HYPRLAND = """magma-hyprland hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprlock hypridle
 hyprpolkitagent waybar rofi mako swaybg kitty grim slurp wl-clipboard cliphist
 libnotify brightnessctl playerctl network-manager-applet pavucontrol nwg-look
 dolphin qt5-wayland qt6-wayland sddm""".split()
@@ -65,10 +69,11 @@ def main():
     groups = [
         group("Magma essentials", "Audio, Bluetooth, fonts and privacy apps every Magma system has.",
               ESSENTIALS, selected=True, critical=True, hidden=True),
+        group("Desktop-Magma", "Magma Desktop: Magma's own desktop (magma-wm compositor + magma-shell).", MAGMA, critical=True),
         group("Desktop-Plasma", "KDE Plasma desktop (Magma Dark).", PLASMA, critical=True),
-        group("Desktop-Hyprland", "Magma Desktop (magma-shell on Hyprland) plus the classic Hyprland session.", HYPRLAND, critical=True),
-        group("Desktop-Both", "Magma Desktop, Hyprland and KDE Plasma — pick one at login.",
-              list(dict.fromkeys(PLASMA + HYPRLAND)), critical=True),
+        group("Desktop-Hyprland", "Hyprland with the Magma preset (waybar, rofi, kitty).", HYPRLAND, critical=True),
+        group("Desktop-All", "Magma Desktop, KDE Plasma and Hyprland (Magma preset) — pick one at login.",
+              list(dict.fromkeys(MAGMA + PLASMA + HYPRLAND)), critical=True),
     ]
     sentinels = {}
     for m in modes:
@@ -80,7 +85,8 @@ def main():
                         VM_TOOLS))
 
     # a sentinel package may only appear in its own mode group
-    for pkgs, gname in [(ESSENTIALS, "essentials"), (PLASMA, "plasma"), (HYPRLAND, "hyprland"), (VM_TOOLS, "vm")]:
+    for pkgs, gname in [(ESSENTIALS, "essentials"), (MAGMA, "magma"), (PLASMA, "plasma"), (HYPRLAND, "hyprland"),
+                        (VM_TOOLS, "vm")]:
         clash = set(pkgs) & set(sentinels)
         if clash:
             sys.exit(f"sentinel package(s) {clash} also in group {gname}")
@@ -94,7 +100,7 @@ def main():
     print(f"wrote {OUT.relative_to(ROOT)} ({len(groups)} groups)")
     # emit all package names for validation
     if "--list" in sys.argv:
-        allp = set(ESSENTIALS + PLASMA + HYPRLAND + VM_TOOLS)
+        allp = set(ESSENTIALS + MAGMA + PLASMA + HYPRLAND + VM_TOOLS)
         for m in modes:
             allp.update(m["packages"])
         print(" ".join(sorted(allp)))

@@ -1,6 +1,7 @@
 [Desktop Entry]
 Name=Magma Desktop
-Comment=The Magma Linux desktop (magma-shell on Hyprland)
+Comment=Magma Linux's own desktop: the magma-wm compositor and the magma-shell bar, dock and launcher
 Exec=magma-session
 Type=Application
-DesktopNames=Magma;Hyprland
+DesktopNames=Magma
+TryExec=magma-wm

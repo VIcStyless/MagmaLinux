@@ -41,7 +41,7 @@ for _ in 1 2 3; do xdo "$NEXT"; done          # location, keyboard, bootloader (
 shot 02-partitions
 xdo "mousemove 403 148 click 1" 3              # Erase disk
 xdo "$NEXT" 3
-xdo "mousemove 358 140 click 1"                # Plasma + Hyprland
+# Desktop page: keep the default (all three desktops)
 xdo "$NEXT" 3
 for m in "$@"; do
     case $m in

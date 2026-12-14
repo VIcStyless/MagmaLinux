@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""magmactl — control magma-wm (the Magma Desktop compositor) from the command line.
+
+  magmactl state                 JSON: workspace, windows, tiling
+  magmactl windows               list windows (id, app, title)
+  magmactl workspace 3 | move-to 3 | workspace-next | workspace-prev
+  magmactl focus ID | close-id ID | minimize-id ID | toggle ID
+  magmactl close | maximize | fullscreen | minimize | toggle-tiling | toggle-floating | center
+  magmactl snap-left | snap-right | snap-up | snap-down | cycle | cycle-back
+  magmactl exec 'command'        run a command inside the session
+  magmactl dpms on|off           screens on/off
+  magmactl reload | exit
+  magmactl subscribe             stream state changes (one JSON per line)
+"""
+import json
+import os
+import socket
+import sys
+
+
+def main():
+    args = sys.argv[1:]
+    if not args or args[0] in ("-h", "--help", "help"):
+        print(__doc__.strip())
+        return 0
+    path = os.environ.get("MAGMA_WM_SOCK")
+    if not path:
+        import glob
+        socks = glob.glob(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "magma-wm.*.sock"))
+        path = socks[0] if socks else None
+    if not path or not os.path.exists(path):
+        print("magmactl: magma-wm is not running", file=sys.stderr)
+        return 1
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.connect(path)
+    cmd = args[0] if args[0] != "windows" else "state"
+    s.sendall((" ".join([cmd] + args[1:]) + "\n").encode())
+    f = s.makefile()
+    if cmd == "subscribe":
+        try:
+            for line in f:
+                print(line.strip(), flush=True)
+        except KeyboardInterrupt:
+            pass
+        return 0
+    reply = f.readline().strip()
+    if args[0] == "windows":
+        for w in json.loads(reply).get("windows", []):
+            flag = "*" if w["focused"] else ("_" if w["minimized"] else " ")
+            print(f"{w['id']:>4} {flag} ws{w['workspace']}  {w['app_id'][:24]:<24} {w['title'][:60]}")
+        return 0
+    print(reply)
+    try:
+        return 0 if json.loads(reply).get("ok", True) else 1
+    except json.JSONDecodeError:
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

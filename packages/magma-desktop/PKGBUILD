@@ -1,19 +1,21 @@
 # Maintainer: Magma Linux
 pkgname=magma-desktop
-pkgver=1.0.0
-pkgrel=2
-pkgdesc="Magma Desktop: the Magma Linux desktop session (magma-shell bar, dock and launcher on Hyprland)"
+pkgver=2.0.0
+pkgrel=1
+pkgdesc="Magma Desktop: Magma Linux's own desktop (magma-wm compositor + magma-shell bar, dock, launcher and wallpaper)"
 arch=('any')
 license=('GPL-3.0-or-later')
-depends=('python' 'python-gobject' 'gtk3' 'gtk-layer-shell' 'hyprland' 'swaybg' 'mako' 'hypridle' 'hyprlock'
-         'hyprpolkitagent' 'xdg-desktop-portal-hyprland' 'papirus-icon-theme' 'magma-terminal' 'magma-hyprland')
+depends=('magma-wm' 'python' 'python-gobject' 'gtk3' 'gtk-layer-shell' 'mako' 'swaylock' 'swayidle'
+         'polkit-gnome' 'xdg-desktop-portal-wlr' 'xdg-desktop-portal-gtk' 'grim' 'slurp' 'wl-clipboard'
+         'cliphist' 'libnotify' 'papirus-icon-theme' 'magma-terminal' 'brightnessctl' 'playerctl'
+         'network-manager-applet' 'pavucontrol' 'xdg-user-dirs' 'xorg-xwayland' 'qt6-wayland' 'qt5-wayland')
+optdepends=('dolphin: file manager (SUPER+E)')
 
 package() {
     local f="$startdir"
     install -Dm755 "$f/magma-shell.py" "$pkgdir/usr/bin/magma-shell"
-    install -Dm755 "$f/session/magma-session" "$pkgdir/usr/bin/magma-session"
-    install -Dm755 "$f/session/magma-wallpaper" "$pkgdir/usr/bin/magma-wallpaper"
-    install -Dm644 "$f/session/hyprland.lua" "$pkgdir/usr/share/magma/desktop/hyprland.lua"
+    install -Dm755 -t "$pkgdir/usr/bin" "$f/session/magma-session" "$f/session/magma-session-init" \
+        "$f/session/magma-wallpaper"
     install -Dm644 "$f/session/magma.desktop" "$pkgdir/usr/share/wayland-sessions/magma.desktop"
     install -Dm644 "$f/assets/icons/magma-desktop.svg" "$pkgdir/usr/share/icons/hicolor/scalable/apps/magma-desktop.svg"
 }

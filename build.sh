@@ -84,7 +84,7 @@ from pathlib import Path
 root = Path(sys.argv[1])
 spec = importlib.util.spec_from_file_location("g", root / "scripts/gen-netinstall.py")
 g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g)
-print("\n".join(g.ESSENTIALS + g.PLASMA + g.HYPRLAND))
+print("\n".join(g.ESSENTIALS + g.MAGMA + g.PLASMA + g.HYPRLAND))
 PY
 } | sort -u >"$PROFILE/packages.x86_64"
 rm -f "$PROFILE/packages.base" "$PROFILE/pinned-packages"
@@ -93,6 +93,8 @@ msg "$(wc -l <"$PROFILE/packages.x86_64") packages in the live image"
 # the [magma] repo travels on the medium so the installer can pacstrap it
 mkdir -p "$PROFILE/airootfs/opt/magma-repo"
 cp "$OUT"/repo/*.pkg.tar.zst "$OUT"/repo/*.pkg.tar.zst.sig "$PROFILE/airootfs/opt/magma-repo/"
+# optional extras (Magma AI) are never on the medium: they come from the online repo only
+rm -f "$PROFILE"/airootfs/opt/magma-repo/magma-ai-*
 repo-add -q "$PROFILE/airootfs/opt/magma-repo/magma.db.tar.gz" "$PROFILE"/airootfs/opt/magma-repo/*.pkg.tar.zst
 
 # packages pinned to older versions for the live image (see archiso/pinned-packages)

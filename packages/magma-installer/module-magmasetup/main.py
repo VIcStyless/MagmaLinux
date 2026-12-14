@@ -118,7 +118,7 @@ def run():
                          "/etc/limine-snapper-sync.conf"])
     # default session: Magma Desktop when installed, otherwise Plasma
     session = None
-    for s in ("magma.desktop", "plasma.desktop"):
+    for s in ("magma.desktop", "plasma.desktop", "magma-hyprland.desktop"):
         if os.path.exists(os.path.join(root, "usr/share/wayland-sessions", s)):
             session = s
             break

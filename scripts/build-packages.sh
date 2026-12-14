@@ -21,7 +21,8 @@ for p in magma-branding magma-installer magma-terminal magma-store magma-desktop
     cp -r "$GEN/icons" "$ROOT/packages/$p/assets/icons"
 done
 # desktop previews for the installer's "Desktop" page
-for d in plasma:"KDE Plasma" hyprland:"Hyprland" both:"KDE Plasma + Hyprland"; do
+rm -f "$ROOT"/packages/magma-installer/assets/desktop-*.png
+for d in magma:"Magma Desktop" plasma:"KDE Plasma" hyprland:"Hyprland (Magma preset)" all:"All three desktops"; do
     magick "$GEN/boot-background.png" -resize 640x360 \
         -gravity south -fill '#f0e6e0' -font Inter-Display-Bold -pointsize 34 -annotate +0+36 "${d#*:}" \
         "$ROOT/packages/magma-installer/assets/desktop-${d%%:*}.png" 2>/dev/null ||
@@ -50,7 +51,23 @@ else
     msg "Signing key not found — packages will be UNSIGNED"
 fi
 
-for pkg in magma-keyring magma-ai magma-branding magma-opsec magma-modes magma-compat magma-terminal magma-desktop magma-store magma-winvm vesper-launcher magma-hyprland magma-welcome magma-installer magma-base; do
+# magma-wm is C: it needs the wlroots 0.20 headers. Use the system ones, or unpack the
+# packages into a cache "sysroot" (no root, nothing installed on the host).
+if ! pkg-config --exists wlroots-0.20 2>/dev/null || [[ ! -d /usr/share/wlr-protocols ]]; then
+    SYSROOT=$ROOT/.cache/wlr-sysroot
+    if [[ ! -f $SYSROOT/usr/lib/pkgconfig/wlroots-0.20.pc || ! -d $SYSROOT/usr/share/wlr-protocols ]]; then
+        msg "Fetching wlroots 0.20 headers for magma-wm"
+        mkdir -p "$SYSROOT" "$ROOT/.cache/wlr-dl"
+        for url in $(pacman -Sp wlroots0.20 wlr-protocols 2>/dev/null); do
+            f=$ROOT/.cache/wlr-dl/$(basename "$url")
+            case $url in file://*) cp "${url#file://}" "$f" ;; *) [[ -f $f ]] || curl -sfL -o "$f" "$url" ;; esac
+            bsdtar -xf "$f" -C "$SYSROOT" usr
+        done
+    fi
+    export MAGMA_WLR_SYSROOT=$SYSROOT
+fi
+
+for pkg in magma-keyring magma-ai magma-wm magma-branding magma-opsec magma-modes magma-compat magma-terminal magma-desktop magma-store magma-winvm vesper-launcher magma-hyprland magma-welcome magma-installer magma-base; do
     msg "Building $pkg"
     (
         cd "$ROOT/packages/$pkg"

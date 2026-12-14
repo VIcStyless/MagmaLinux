@@ -342,7 +342,7 @@ SLIDES = [
                               "Enable or disable any time with the Welcome app or magma-mode."]),
     ("Private by default", ["Encrypted DNS, random MAC addresses, firewall and a hardened kernel.",
                             "One click routes everything through Tor: magma-opsec anon on"]),
-    ("Your desktop, every app", ["Magma Desktop or KDE Plasma · Magma Terminal · Magma Store",
+    ("Your desktop, every app", ["Magma Desktop, KDE Plasma or Hyprland · Magma Terminal · Magma Store",
                                  "Android apps, Windows apps and a Windows VM with GPU passthrough."]),
 ]
 

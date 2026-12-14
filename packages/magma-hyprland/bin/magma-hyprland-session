@@ -1,0 +1,9 @@
+#!/bin/sh
+# "Hyprland (Magma preset)" session: stock Hyprland with Magma's config, waybar, rofi and kitty.
+# Your files in ~/.config are never overwritten; missing ones are filled from the preset.
+src=/usr/share/magma/hyprland/config
+for d in hypr waybar rofi mako kitty; do
+    [ -e "$HOME/.config/$d" ] || cp -r "$src/$d" "$HOME/.config/$d"
+done
+export XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland
+exec Hyprland "$@"

@@ -41,7 +41,7 @@
       <a class="btn ghost" href="try/">Try it in your browser</a>
       <a class="btn ghost discord" href="https://discord.gg/7Z6QDQkqsU" rel="noopener">Join the Discord</a>
     </div>
-    <p class="meta">Rolling release · x86-64 · Magma Desktop &amp; KDE Plasma · free software</p>
+    <p class="meta">Rolling release · x86-64 · Magma Desktop, KDE Plasma &amp; Hyprland · free software</p>
   </div>
 </section>
 
@@ -57,7 +57,7 @@
   <div class="grid three">
     <article class="card"><div class="icon">⚡</div><h3>CachyOS speed</h3><p>CachyOS kernel (BORE scheduler) and x86-64-v3/v4 optimized repos, detected automatically for your CPU.</p></article>
     <article class="card"><div class="icon">🛡️</div><h3>Private by default</h3><p>Encrypted DNS, random MAC, firewall, AppArmor, hardened kernel and system-wide Tor — on from the first boot.</p></article>
-    <article class="card"><div class="icon">🖥️</div><h3>Our own desktop</h3><p>Magma Desktop: top bar, dock and app launcher of our own, plus Magma Terminal and Magma Store. KDE Plasma included too.</p></article>
+    <article class="card"><div class="icon">🖥️</div><h3>Our own desktop</h3><p>Magma Desktop: our own compositor (magma-wm) and shell — bar, dock and launcher — plus Magma Terminal and Magma Store. KDE Plasma and Hyprland (Magma preset) included too.</p></article>
     <article class="card"><div class="icon">🤖</div><h3>Android &amp; Windows apps</h3><p>Double-click an <code>.apk</code> or an <code>.exe</code>. Waydroid, Wine and Proton, set up for you.</p></article>
     <article class="card"><div class="icon">🪟</div><h3>Windows VM + GPU passthrough</h3><p>Windows 10 LTSC installed unattended and de-bloated in QEMU/KVM, with your second GPU handed straight to it.</p></article>
     <article class="card"><div class="icon">⛏️</div><h3>Vesper, built in</h3><p>The Vesper Minecraft launcher comes preinstalled with GameMode and tuned Java flags.</p></article>
@@ -66,12 +66,14 @@
 
 <section class="section alt" id="desktop">
   <h2>Magma Desktop</h2>
-  <p class="lead">Our own shell — <code>magma-shell</code> — on the Hyprland compositor: a top bar with live OPSEC status, a dock, a full-screen launcher (SUPER) and a power menu. Fast, beautiful and keyboard-friendly.</p>
+  <p class="lead">Our own desktop, top to bottom: <strong>magma-wm</strong>, Magma's own Wayland compositor (written in C on wlroots — not a fork of anything), and <strong>magma-shell</strong>: a top bar with live OPSEC status, a dock, a full-screen launcher (tap SUPER), wallpaper, clipboard history and a power menu.</p>
   <div class="showcase">
     <img src="assets/screens/magma-desktop.png" alt="Magma Desktop with top bar and dock" loading="lazy">
     <img src="assets/screens/launcher.png" alt="Magma Desktop app launcher" loading="lazy">
   </div>
   <div class="grid three tight">
+    <article class="card"><h3>magma-wm</h3><p>Magma title bars, 9 workspaces, snapping (drag to an edge or SUPER+arrows), one-key tiling per workspace (SUPER+T), XWayland, screen lock and a JSON IPC you can script with <code>magmactl</code>.</p></article>
+    <article class="card"><h3>Hyprland (Magma preset)</h3><p>Prefer Hyprland? Pick it in the installer or at the login screen: stock Hyprland with Magma's preset — waybar, rofi, kitty and Magma colours.</p></article>
     <article class="card"><h3>Magma Terminal</h3><p>Our own terminal (GTK + VTE): tabs, drop-down mode (SUPER+`), search, clickable links and a badge that lights up while Tor or the VPN kill switch is on.</p></article>
     <article class="card"><h3>Magma Store</h3><p>One store for Arch &amp; CachyOS packages, Flathub, Android apps from F-Droid and Windows programs. No telemetry; anonymous install counts are opt-in.</p></article>
     <article class="card"><h3>Magma AI <small>(optional)</small></h3><p>Not installed by default. Add it from the Store and get an AI agent in your terminal that explains and fixes things — offline with Ollama, or on free Groq/Gemini tiers. It asks before every command or file change.</p></article>

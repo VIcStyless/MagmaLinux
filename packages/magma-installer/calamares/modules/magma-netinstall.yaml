@@ -44,6 +44,36 @@
     - wireguard-tools
     - networkmanager-openvpn
 
+- name: "Desktop-Magma"
+  description: "Magma Desktop: Magma's own desktop (magma-wm compositor + magma-shell)."
+  selected: false
+  critical: true
+  hidden: false
+  packages:
+    - magma-desktop
+    - magma-wm
+    - mako
+    - swaylock
+    - swayidle
+    - polkit-gnome
+    - xdg-desktop-portal-wlr
+    - xdg-desktop-portal-gtk
+    - grim
+    - slurp
+    - wl-clipboard
+    - cliphist
+    - libnotify
+    - brightnessctl
+    - playerctl
+    - network-manager-applet
+    - pavucontrol
+    - nwg-look
+    - dolphin
+    - qt5-wayland
+    - qt6-wayland
+    - xorg-xwayland
+    - sddm
+
 - name: "Desktop-Plasma"
   description: "KDE Plasma desktop (Magma Dark)."
   selected: false
@@ -85,12 +115,12 @@
     - tesseract-data-eng
 
 - name: "Desktop-Hyprland"
-  description: "Magma Desktop (magma-shell on Hyprland) plus the classic Hyprland session."
+  description: "Hyprland with the Magma preset (waybar, rofi, kitty)."
   selected: false
   critical: true
   hidden: false
   packages:
-    - magma-desktop
+    - magma-hyprland
     - hyprland
     - xdg-desktop-portal-hyprland
     - xdg-desktop-portal-gtk
@@ -117,12 +147,35 @@
     - qt6-wayland
     - sddm
 
-- name: "Desktop-Both"
-  description: "Magma Desktop, Hyprland and KDE Plasma \u2014 pick one at login."
+- name: "Desktop-All"
+  description: "Magma Desktop, KDE Plasma and Hyprland (Magma preset) \u2014 pick one at login."
   selected: false
   critical: true
   hidden: false
   packages:
+    - magma-desktop
+    - magma-wm
+    - mako
+    - swaylock
+    - swayidle
+    - polkit-gnome
+    - xdg-desktop-portal-wlr
+    - xdg-desktop-portal-gtk
+    - grim
+    - slurp
+    - wl-clipboard
+    - cliphist
+    - libnotify
+    - brightnessctl
+    - playerctl
+    - network-manager-applet
+    - pavucontrol
+    - nwg-look
+    - dolphin
+    - qt5-wayland
+    - qt6-wayland
+    - xorg-xwayland
+    - sddm
     - plasma-desktop
     - plasma-nm
     - plasma-pa
@@ -140,7 +193,6 @@
     - kwalletmanager
     - xdg-desktop-portal-kde
     - konsole
-    - dolphin
     - ark
     - kate
     - kcalc
@@ -153,33 +205,18 @@
     - filelight
     - kio-admin
     - print-manager
-    - sddm
     - sddm-kcm
     - tesseract-data-eng
-    - magma-desktop
+    - magma-hyprland
     - hyprland
     - xdg-desktop-portal-hyprland
-    - xdg-desktop-portal-gtk
     - hyprlock
     - hypridle
     - hyprpolkitagent
     - waybar
     - rofi
-    - mako
     - swaybg
     - kitty
-    - grim
-    - slurp
-    - wl-clipboard
-    - cliphist
-    - libnotify
-    - brightnessctl
-    - playerctl
-    - network-manager-applet
-    - pavucontrol
-    - nwg-look
-    - qt5-wayland
-    - qt6-wayland
 
 - name: "Mode: Daily Use"
   description: "Everything for everyday work, like Linux Mint. Office suite, mail, media, password manager, backups and Flatpak apps \u2014 a friendly desktop that just works, still with Magma's privacy defaults."

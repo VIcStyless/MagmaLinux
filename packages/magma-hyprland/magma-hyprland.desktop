@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=Hyprland (Magma preset)
+Comment=The Hyprland tiling compositor with Magma Linux's preset: waybar, rofi, kitty and Magma colours
+Exec=magma-hyprland-session
+Type=Application
+DesktopNames=Hyprland
+TryExec=Hyprland

@@ -1,7 +1,7 @@
 # Maintainer: Magma Linux
 pkgname=magma-base
 pkgver=1.0.0
-pkgrel=4
+pkgrel=5
 pkgdesc="Magma Linux base system (meta package)"
 arch=('any')
 license=('GPL-3.0-or-later')

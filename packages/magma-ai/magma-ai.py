@@ -107,7 +107,7 @@ if installed); `magma-update` updates everything (with Btrfs snapshots first). M
 `sudo magma-mode enable|disable <daily|compat|cyber|gaming|winvm|lite>`, `magma-mode list`.
 OPSEC: `magma-opsec status`, `sudo magma-opsec level <standard|strict|paranoid>`, `sudo magma-opsec anon on|off`
 (Tor mode), `sudo magma-opsec killswitch on|off`, MAC randomisation, DNS-over-TLS (Quad9), ufw firewall, AppArmor.
-Apps: Magma Store (`magma-store`), Magma Terminal, Magma Desktop (Hyprland shell) or KDE Plasma. Android apps via
+Apps: Magma Store (`magma-store`), Magma Terminal, Magma Desktop (our own magma-wm compositor + magma-shell; control it with `magmactl`), KDE Plasma or Hyprland (Magma preset). Android apps via
 Waydroid, Windows apps via Wine/Proton (`magma-compat`), Windows VM with GPU passthrough (`magma-winvm`).
 
 Tools: you can call run_command, read_file and write_file. The user approves every call before it runs, so:

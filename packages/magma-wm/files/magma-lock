@@ -1,0 +1,10 @@
+#!/bin/sh
+# magma-lock — lock the screen (swaylock in Magma colours, with the current wallpaper)
+wp=$(cat "$HOME/.config/magma-desktop/wallpaper" 2>/dev/null)
+[ -f "$wp" ] || wp=/usr/share/backgrounds/magma/wallpaper-MagmaEmbers.png
+exec swaylock -f -i "$wp" -s fill --font Inter --indicator-radius 90 --indicator-thickness 9 \
+    --inside-color 140d0bcc --ring-color ff6a00 --key-hl-color ffb020 --bs-hl-color ed4034 \
+    --line-color 00000000 --separator-color 00000000 --text-color f0e6e0 \
+    --inside-ver-color 1c1210cc --ring-ver-color ffb020 --text-ver-color f0e6e0 \
+    --inside-wrong-color ed4034cc --ring-wrong-color ed4034 --text-wrong-color ffffff \
+    --inside-clear-color 1c1210cc --ring-clear-color a8968e "$@"

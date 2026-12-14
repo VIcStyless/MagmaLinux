@@ -1,0 +1,3 @@
+#!/bin/sh
+# magma-clipboard — clipboard history picker (SUPER+V)
+exec magma-shell clipboard

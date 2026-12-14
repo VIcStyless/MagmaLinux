@@ -1,7 +1,7 @@
 # Maintainer: Magma Linux
 pkgname=magma-branding
 pkgver=1.0.0
-pkgrel=4
+pkgrel=5
 pkgdesc="Magma Linux identity: logos, wallpapers, Plasma/SDDM/Konsole themes, os-release"
 arch=('any')
 license=('GPL-3.0-or-later' 'CC-BY-SA-4.0')

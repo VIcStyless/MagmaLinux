@@ -181,7 +181,7 @@ class WelcomePage(QWidget):
             lay.addWidget(heading("You are running the live system", "h2"))
             lay.addWidget(muted("Nothing is saved to disk in live mode: everything you do disappears "
                                 "at shutdown. When you are ready, install Magma Linux. The installer "
-                                "lets you choose your desktop (KDE Plasma and/or Hyprland), your "
+                                "lets you choose your desktop (Magma Desktop, KDE Plasma and/or Hyprland), your "
                                 "modes and full-disk encryption."))
             lay.addSpacing(10)
             row = QHBoxLayout()
@@ -384,11 +384,13 @@ class DesktopPage(QWidget):
         lay.addWidget(heading("Desktops"))
         lay.addWidget(muted("Pick your desktop on the login screen (session menu in the bottom-left corner)."))
         for title, desc in [
-            ("Magma Desktop", "Magma's own desktop: top bar, dock and app launcher (magma-shell) on Hyprland, "
-                              "with Magma Terminal and Magma Store. SUPER opens the launcher, SUPER+F1 shows shortcuts."),
+            ("Magma Desktop", "Magma's own desktop: our own compositor (magma-wm) with Magma title bars, "
+                              "9 workspaces and one-key tiling (SUPER+T), plus the magma-shell top bar, dock and "
+                              "launcher. Tap SUPER for apps, SUPER+F1 shows every shortcut."),
             ("KDE Plasma", "A complete, familiar desktop: taskbar, start menu, settings app. "
                            "Best for daily use and gaming."),
-            ("Hyprland (classic)", "The keyboard-driven tiling session with waybar and rofi."),
+            ("Hyprland (Magma preset)", "Stock Hyprland with Magma's preset: waybar, rofi, kitty and Magma "
+                                        "colours. Keyboard-driven tiling."),
         ]:
             card = QFrame(objectName="card")
             cl = QVBoxLayout(card)
@@ -396,7 +398,10 @@ class DesktopPage(QWidget):
             cl.addWidget(muted(desc))
             lay.addWidget(card)
         row = QHBoxLayout()
-        row.addWidget(button("Reset my Hyprland config to Magma defaults",
+        row.addWidget(button("Reset Magma Desktop shortcuts",
+                             lambda: run_in_terminal("cp -i /etc/xdg/magma-wm/config ~/.config/magma-wm/config "
+                                                     "&& magmactl reload")))
+        row.addWidget(button("Reset Hyprland to the Magma preset",
                              lambda: run_in_terminal("magma-hypr-setup")))
         row.addStretch(1)
         lay.addLayout(row)

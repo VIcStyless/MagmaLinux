@@ -1,0 +1,29 @@
+# Maintainer: Magma Linux
+pkgname=magma-wm
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="magma-wm: Magma Linux's own Wayland compositor (wlroots) with Magma title bars, workspaces, optional tiling and a JSON IPC"
+arch=('x86_64')
+license=('GPL-3.0-or-later')
+depends=('wlroots0.20' 'wayland' 'libxkbcommon' 'pixman' 'cairo' 'pango' 'libinput' 'libdrm'
+         'xorg-xwayland' 'python' 'breeze')
+makedepends=('wlr-protocols' 'wayland-protocols' 'pkgconf')
+optdepends=('swaylock: screen lock (magma-lock)' 'grim: screenshots' 'slurp: area screenshots')
+backup=('etc/xdg/magma-wm/config')
+
+build() {
+    cd "$startdir"
+    make clean
+    make
+}
+
+package() {
+    local f="$startdir"
+    install -Dm755 "$f/magma-wm" "$pkgdir/usr/bin/magma-wm"
+    install -Dm755 -t "$pkgdir/usr/bin" "$f/files/magmactl" "$f/files/magma-lock" \
+        "$f/files/magma-screenshot" "$f/files/magma-clipboard"
+    install -Dm644 "$f/files/config" "$pkgdir/etc/xdg/magma-wm/config"
+    install -Dm644 "$f/files/config" "$pkgdir/usr/share/magma-wm/config"
+    install -Dm644 "$f/files/magma-portals.conf" "$pkgdir/usr/share/xdg-desktop-portal/magma-portals.conf"
+    install -Dm644 "$f/magma-wm.c" "$pkgdir/usr/share/doc/magma-wm/magma-wm.c"
+}

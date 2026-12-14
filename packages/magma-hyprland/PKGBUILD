@@ -1,8 +1,8 @@
 # Maintainer: Magma Linux
 pkgname=magma-hyprland
 pkgver=1.0.0
-pkgrel=3
-pkgdesc="Magma Linux Hyprland desktop: Lua config, waybar, rofi, mako, kitty, hyprlock"
+pkgrel=4
+pkgdesc="Hyprland (Magma preset): Magma Linux configuration for stock Hyprland — Lua config, waybar, rofi, mako, kitty, hyprlock"
 arch=('any')
 license=('GPL-3.0-or-later')
 depends=('magma-branding')
@@ -14,6 +14,7 @@ backup=('etc/magma/hyprland/overrides.lua')
 package() {
     local f="$startdir"
     install -Dm755 -t "$pkgdir/usr/bin" "$f"/bin/*
+    install -Dm644 "$f/magma-hyprland.desktop" "$pkgdir/usr/share/wayland-sessions/magma-hyprland.desktop"
     install -Dm644 "$f/etc/overrides.lua" "$pkgdir/etc/magma/hyprland/overrides.lua"
     local d
     for d in hypr waybar rofi mako kitty; do

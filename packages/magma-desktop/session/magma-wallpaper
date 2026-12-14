@@ -6,4 +6,7 @@ f=$1
 [ -f "$f" ] || { echo "magma-wallpaper: no such file: $1" >&2; exit 1; }
 mkdir -p "$HOME/.config/magma-desktop"
 realpath "$f" > "$HOME/.config/magma-desktop/wallpaper"
-pkill -x swaybg; (swaybg -m fill -i "$f" >/dev/null 2>&1 &)
+pkill -USR1 -f '^python3? .*/magma-shell$' 2>/dev/null || pkill -USR1 -x magma-shell 2>/dev/null
+# Hyprland (Magma preset) session uses swaybg
+if pgrep -x swaybg >/dev/null; then pkill -x swaybg; (swaybg -m fill -i "$f" >/dev/null 2>&1 &); fi
+exit 0

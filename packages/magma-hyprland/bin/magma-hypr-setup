@@ -10,4 +10,4 @@ for dir in hypr waybar rofi mako kitty; do
     fi
     cp -r "$src/$dir" ~/.config/"$dir"
 done
-echo "Magma Hyprland configs installed. Log in to the 'Hyprland' session to use them."
+echo "Magma Hyprland configs installed. Log in to the 'Hyprland (Magma preset)' session to use them."

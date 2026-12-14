@@ -30,7 +30,7 @@ info = [
     f"{O}Uptime{N}    12 mins",
     f"{O}Packages{N}  1119 (pacman), 4 (flatpak)",
     f"{O}Shell{N}     zsh 5.9.2",
-    f"{O}DE{N}        Magma Desktop (Hyprland 0.57.2)",
+    f"{O}DE{N}        Magma Desktop (magma-wm 1.0.0)",
     f"{O}Terminal{N}  Magma Terminal",
     f"{O}CPU{N}       AMD Ryzen 7 7800X3D (16) @ 5.05 GHz",
     f"{O}GPU{N}       AMD Radeon RX 7800 XT",
