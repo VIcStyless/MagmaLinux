@@ -113,3 +113,8 @@ footer { text-align: center; padding: 3rem 1.5rem; color: var(--muted); font-siz
 .walls img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .walls span { position: absolute; left: .6rem; bottom: .4rem; font-size: .85rem; color: #fff; text-shadow: 0 1px 4px #000; }
 .hero-logo { filter: drop-shadow(0 0 50px rgba(255, 106, 0, .55)); }
+
+.btn.discord { background: #5865f2; color: #fff !important; box-shadow: 0 0 24px rgba(88, 101, 242, .35); border: none; }
+.btn.discord:hover { box-shadow: 0 0 36px rgba(88, 101, 242, .6); }
+.bots { display: grid; gap: 1rem; }
+.bots img { width: 100%; border-radius: var(--radius); border: 1px solid var(--line); }
