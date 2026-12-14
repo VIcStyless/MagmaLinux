@@ -1,0 +1,10 @@
+# Magma Linux Discord bots (Magma + Magma Sentinel) — a worker, no public port
+app = "magma-discord"
+primary_region = "fra"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

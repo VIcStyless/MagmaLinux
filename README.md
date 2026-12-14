@@ -56,6 +56,8 @@ branding/      logo, wallpapers, slides (generate.py, pixel.py)
 packages/      PKGBUILDs: magma-{base,branding,opsec,modes,compat,desktop,terminal,store,
                welcome,installer,winvm,hyprland,keyring}, vesper-launcher
 cloud/         magma-cloud server (Fly.io): store catalog, repo mirror, opt-in stats
+discord/       Discord bots: Magma (builds the server, releases, /download /status /store)
+               and Magma Sentinel (verification, anti-spam/raid/scam, mod log) — setup.sh
 docs/          website (GitHub Pages) + signed pacman repo + store catalog
 scripts/       build, test and release helpers
 ```
