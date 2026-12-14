@@ -207,10 +207,10 @@ class Approver:
             print(GOLD("  │ ") + line)
         opts = "[y]es / [N]o" + (" / [a]lways for file reads" if readonly else "")
         try:                                     # ask on the terminal even when stdin is a pipe
-            with open("/dev/tty", "r+") as tty:
-                tty.write(GOLD("  └ ") + f"Allow? {opts} ")
-                tty.flush()
-                ans = tty.readline().strip().lower()
+            with open("/dev/tty", "w") as out, open("/dev/tty") as inp:
+                out.write(GOLD("  └ ") + f"Allow? {opts} ")
+                out.flush()
+                ans = inp.readline().strip().lower()
         except OSError:
             print(GOLD("  └ ") + RED("denied (no terminal to ask)"))
             return False

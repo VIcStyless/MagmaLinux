@@ -1,7 +1,7 @@
 # Maintainer: Magma Linux
 pkgname=magma-ai
 pkgver=1.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Magma AI: optional terminal AI agent (local/offline with Ollama, or free cloud tiers); every action needs your approval"
 arch=('any')
 license=('GPL-3.0-or-later')
