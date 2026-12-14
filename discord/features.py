@@ -154,7 +154,7 @@ class TermView(discord.ui.View):
             self.add_item(b)
         t = discord.ui.Button(label="Type a command", emoji="⌨️", style=discord.ButtonStyle.primary, row=1)
         t.callback = self.type_cmd
-        r = discord.ui.Button(label="Reset", emoji="↺", style=discord.ButtonStyle.danger, row=1)
+        r = discord.ui.Button(label="Reset", emoji="🔄", style=discord.ButtonStyle.danger, row=1)
         r.callback = self.reset
         self.add_item(t)
         self.add_item(r)
