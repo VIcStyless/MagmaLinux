@@ -1,0 +1,205 @@
+{
+ "version": 1,
+ "notice": "Simulation, not emulation: outputs are modelled on a real Magma Linux install. Nothing is executed.",
+ "state": {
+  "anon": false,
+  "ks": false,
+  "level": "strict",
+  "modes": [
+   "daily",
+   "compat"
+  ],
+  "installed": []
+ },
+ "mode_pkgs": {
+  "daily": "libreoffice-fresh thunderbird vlc gimp keepassxc signal-desktop",
+  "compat": "waydroid wine-staging wine-mono winetricks umu-launcher",
+  "cyber": "nmap metasploit wireshark-qt sqlmap hashcat aircrack-ng ghidra john hydra",
+  "gaming": "steam lutris heroic-games-launcher gamescope mangohud gamemode",
+  "winvm": "qemu-desktop libvirt virt-install virt-manager edk2-ovmf",
+  "lite": "btop"
+ },
+ "texts": {
+  "on": "\u001b[32m●\u001b[0m",
+  "off": "off",
+  "anon_on": "\u001b[32m●\u001b[0m on — all traffic through Tor",
+  "anon_off": "off  \u001b[2m(magma-opsec anon on)\u001b[0m",
+  "ks_on": "\u001b[32m●\u001b[0m on",
+  "ks_off": "off  \u001b[2m(magma-opsec killswitch on)\u001b[0m",
+  "dns_required": "\u001b[32m●\u001b[0m DNS-over-TLS required (quad9)",
+  "dns_opportunistic": "\u001b[38;2;255;176;32m●\u001b[0m DNS-over-TLS when available (quad9)",
+  "mac_random": "\u001b[32m●\u001b[0m random on every connection",
+  "mac_wifi": "\u001b[32m●\u001b[0m random Wi-Fi, per-boot wired",
+  "mode_on": "\u001b[32m● enabled\u001b[0m",
+  "mode_off": "\u001b[2m○ off    \u001b[0m",
+  "unknown": "zsh: command not found: {cmd}\n\u001b[2mtype \u001b[38;2;255;106;0mhelp\u001b[2m to see what the simulator knows\u001b[0m",
+  "needs_mode": "\u001b[31m{cmd0}: not installed\u001b[0m — enable the mode first: \u001b[38;2;255;106;0msudo magma-mode enable {mode}\u001b[0m",
+  "bad_arg": "\u001b[31munknown value '{arg}'\u001b[0m — try: {choices}"
+ },
+ "commands": {
+  "help": {
+   "out": "\u001b[38;2;255;106;0m\u001b[1mMagma simulator\u001b[0m — try these:\n  \u001b[38;2;255;106;0mfastfetch\u001b[0m                        system summary\n  \u001b[38;2;255;106;0mmagma-opsec status\u001b[0m               privacy & security overview\n  \u001b[38;2;255;106;0msudo magma-opsec anon on\u001b[0m         route the whole system through Tor (and \u001b[38;2;255;106;0moff\u001b[0m)\n  \u001b[38;2;255;106;0msudo magma-opsec killswitch on\u001b[0m   VPN kill switch (and \u001b[38;2;255;106;0moff\u001b[0m)\n  \u001b[38;2;255;106;0msudo magma-opsec level paranoid\u001b[0m  standard | strict | paranoid\n  \u001b[38;2;255;106;0mmagma-mode list\u001b[0m                  modes\n  \u001b[38;2;255;106;0msudo magma-mode enable cyber\u001b[0m     daily | compat | cyber | gaming | winvm | lite\n  \u001b[38;2;255;106;0mmagma-android setup\u001b[0m              Android apps (Waydroid)\n  \u001b[38;2;255;106;0mmagma-windows run setup.exe\u001b[0m      Windows apps (Wine)\n  \u001b[38;2;255;106;0mmagma-winvm check\u001b[0m                Windows VM / GPU passthrough report\n  \u001b[38;2;255;106;0mmagma-update\u001b[0m                     update everything\n  \u001b[38;2;255;106;0msudo pacman -S <package>\u001b[0m         install a package\n  \u001b[38;2;255;106;0mnmap -sV scanme.nmap.org\u001b[0m         (cyber mode) authorised scan target\n  also: ls, uname -a, whoami, date, echo, cat /etc/os-release, clear, history\n\u001b[2mThis is a simulation: nothing runs. Outputs are modelled on a real Magma install.\u001b[0m"
+  },
+  "fastfetch": {
+   "out": "\u001b[38;2;26;8;5m\u001b[48;2;52;17;10m▀\u001b[38;2;128;40;14m\u001b[48;2;232;84;8m▀\u001b[38;2;128;40;14m\u001b[48;2;82;27;13m▀\u001b[38;2;232;84;8m\u001b[48;2;128;40;14m▀\u001b[38;2;128;40;14m\u001b[48;2;232;84;8m▀\u001b[38;2;52;17;10m\u001b[48;2;128;40;14m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;52;17;10m\u001b[48;2;82;27;13m▀\u001b[38;2;255;226;120m\u001b[48;2;255;226;120m▀\u001b[38;2;52;17;10m\u001b[48;2;128;40;14m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;82;27;13m\u001b[48;2;82;27;13m▀\u001b[38;2;232;84;8m\u001b[48;2;128;40;14m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[0m    \u001b[38;2;255;106;0m{user}\u001b[0m@\u001b[38;2;255;106;0mmagma\u001b[0m\n\u001b[38;2;128;40;14m\u001b[48;2;128;40;14m▀\u001b[38;2;232;84;8m\u001b[48;2;82;27;13m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;26;8;5m\u001b[48;2;52;17;10m▀\u001b[38;2;232;84;8m\u001b[48;2;52;17;10m▀\u001b[38;2;255;226;120m\u001b[48;2;82;27;13m▀\u001b[38;2;82;27;13m\u001b[48;2;255;226;120m▀\u001b[38;2;255;226;120m\u001b[48;2;255;150;28m▀\u001b[38;2;82;27;13m\u001b[48;2;128;40;14m▀\u001b[38;2;52;17;10m\u001b[48;2;82;27;13m▀\u001b[38;2;128;40;14m\u001b[48;2;232;84;8m▀\u001b[38;2;128;40;14m\u001b[48;2;82;27;13m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[0m    ------------\n\u001b[38;2;232;84;8m\u001b[48;2;232;84;8m▀\u001b[38;2;82;27;13m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;26;8;5m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;128;40;14m\u001b[48;2;82;27;13m▀\u001b[38;2;232;84;8m\u001b[48;2;128;40;14m▀\u001b[38;2;128;40;14m\u001b[48;2;232;84;8m▀\u001b[38;2;128;40;14m\u001b[48;2;232;84;8m▀\u001b[38;2;232;84;8m\u001b[48;2;232;84;8m▀\u001b[38;2;128;40;14m\u001b[48;2;128;40;14m▀\u001b[38;2;52;17;10m\u001b[48;2;82;27;13m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;82;27;13m\u001b[48;2;128;40;14m▀\u001b[0m    \u001b[38;2;255;106;0mOS\u001b[0m        Magma Linux x86_64\n\u001b[38;2;128;40;14m\u001b[48;2;255;150;28m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;26;8;5m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;52;17;10m\u001b[48;2;232;84;8m▀\u001b[38;2;232;84;8m\u001b[48;2;82;27;13m▀\u001b[38;2;82;27;13m\u001b[48;2;52;17;10m▀\u001b[38;2;82;27;13m\u001b[48;2;26;8;5m▀\u001b[38;2;82;27;13m\u001b[48;2;52;17;10m▀\u001b[38;2;128;40;14m\u001b[48;2;52;17;10m▀\u001b[38;2;232;84;8m\u001b[48;2;52;17;10m▀\u001b[38;2;255;226;120m\u001b[48;2;26;8;5m▀\u001b[38;2;232;84;8m\u001b[48;2;128;40;14m▀\u001b[0m    \u001b[38;2;255;106;0mKernel\u001b[0m    Linux 7.3.8-1-cachyos\n\u001b[38;2;128;40;14m\u001b[48;2;52;17;10m▀\u001b[38;2;232;84;8m\u001b[48;2;232;84;8m▀\u001b[38;2;52;17;10m\u001b[48;2;128;40;14m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;26;8;5m\u001b[48;2;82;27;13m▀\u001b[38;2;82;27;13m\u001b[48;2;232;84;8m▀\u001b[38;2;232;84;8m\u001b[48;2;128;40;14m▀\u001b[38;2;82;27;13m\u001b[48;2;52;17;10m▀\u001b[38;2;26;8;5m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;26;8;5m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[0m    \u001b[38;2;255;106;0mModes\u001b[0m     {modes}\n\u001b[38;2;26;8;5m\u001b[48;2;82;27;13m▀\u001b[38;2;52;17;10m\u001b[48;2;82;27;13m▀\u001b[38;2;128;40;14m\u001b[48;2;232;84;8m▀\u001b[38;2;232;84;8m\u001b[48;2;52;17;10m▀\u001b[38;2;128;40;14m\u001b[48;2;52;17;10m▀\u001b[38;2;232;84;8m\u001b[48;2;82;27;13m▀\u001b[38;2;128;40;14m\u001b[48;2;255;150;28m▀\u001b[38;2;52;17;10m\u001b[48;2;128;40;14m▀\u001b[38;2;26;8;5m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;26;8;5m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[0m    \u001b[38;2;255;106;0mOPSEC\u001b[0m     {summary}\n\u001b[38;2;232;84;8m\u001b[48;2;82;27;13m▀\u001b[38;2;232;84;8m\u001b[48;2;82;27;13m▀\u001b[38;2;128;40;14m\u001b[48;2;128;40;14m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;26;8;5m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;128;40;14m\u001b[48;2;26;8;5m▀\u001b[38;2;232;84;8m\u001b[48;2;82;27;13m▀\u001b[38;2;232;84;8m\u001b[48;2;255;226;120m▀\u001b[38;2;82;27;13m\u001b[48;2;128;40;14m▀\u001b[38;2;52;17;10m\u001b[48;2;255;150;28m▀\u001b[38;2;52;17;10m\u001b[48;2;128;40;14m▀\u001b[38;2;26;8;5m\u001b[48;2;82;27;13m▀\u001b[38;2;52;17;10m\u001b[48;2;128;40;14m▀\u001b[38;2;52;17;10m\u001b[48;2;232;84;8m▀\u001b[38;2;82;27;13m\u001b[48;2;128;40;14m▀\u001b[0m    \u001b[38;2;255;106;0mUptime\u001b[0m    12 mins\n\u001b[38;2;26;8;5m\u001b[48;2;52;17;10m▀\u001b[38;2;82;27;13m\u001b[48;2;82;27;13m▀\u001b[38;2;128;40;14m\u001b[48;2;255;150;28m▀\u001b[38;2;82;27;13m\u001b[48;2;128;40;14m▀\u001b[38;2;232;84;8m\u001b[48;2;82;27;13m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;82;27;13m\u001b[48;2;82;27;13m▀\u001b[38;2;255;150;28m\u001b[48;2;255;150;28m▀\u001b[38;2;82;27;13m\u001b[48;2;52;17;10m▀\u001b[38;2;52;17;10m\u001b[48;2;26;8;5m▀\u001b[38;2;82;27;13m\u001b[48;2;52;17;10m▀\u001b[38;2;128;40;14m\u001b[48;2;232;84;8m▀\u001b[38;2;128;40;14m\u001b[48;2;82;27;13m▀\u001b[38;2;82;27;13m\u001b[48;2;232;84;8m▀\u001b[38;2;52;17;10m\u001b[48;2;52;17;10m▀\u001b[0m    \u001b[38;2;255;106;0mPackages\u001b[0m  1119 (pacman), 4 (flatpak)\n                    \u001b[38;2;255;106;0mShell\u001b[0m     zsh 5.9.2\n                    \u001b[38;2;255;106;0mDE\u001b[0m        Magma Desktop (Hyprland 0.57.2)\n                    \u001b[38;2;255;106;0mTerminal\u001b[0m  Magma Terminal\n                    \u001b[38;2;255;106;0mCPU\u001b[0m       AMD Ryzen 7 7800X3D (16) @ 5.05 GHz\n                    \u001b[38;2;255;106;0mGPU\u001b[0m       AMD Radeon RX 7800 XT\n                    \u001b[38;2;255;106;0mMemory\u001b[0m    3.21 GiB / 31.24 GiB (10%)\n                    \u001b[38;2;255;106;0mDisk\u001b[0m      48.12 GiB / 930 GiB (5%) - btrfs"
+  },
+  "neofetch": {
+   "alias": "fastfetch"
+  },
+  "magma-opsec": {
+   "alias": "magma-opsec status"
+  },
+  "magma-opsec status": {
+   "out": "\u001b[38;2;255;106;0m\u001b[1mMagma OPSEC\u001b[0m  level: \u001b[1m{level}\u001b[0m\n\n  Firewall               \u001b[32m●\u001b[0m on — incoming denied\n  Encrypted DNS          {dns}\n  MAC address            {mac}\n  Anonymous (Tor)        {anon}\n  VPN kill switch        {ks}\n  AppArmor               \u001b[32m●\u001b[0m enabled\n  Kernel hardening       \u001b[32m●\u001b[0m 10/10 boot parameters active\n  Core dumps             \u001b[32m●\u001b[0m disabled\n  Hostname               magma  \u001b[2m(not sent over DHCP)\u001b[0m"
+  },
+  "magma-opsec summary": {
+   "out": "{summary}"
+  },
+  "magma-opsec anon status": {
+   "out": "anonymous mode: {anon}"
+  },
+  "sudo magma-opsec anon on": {
+   "set": {
+    "anon": true
+   },
+   "out": "\u001b[38;2;255;106;0m::\u001b[0m starting Tor...\n\u001b[2mBootstrapped 25% (loading_status): Loading networkstatus consensus\nBootstrapped 75% (enough_dirinfo): Loaded enough directory info to build circuits\nBootstrapped 100% (done): Done\u001b[0m\n\u001b[38;2;255;106;0m::\u001b[0m \u001b[32manonymous mode ON\u001b[0m — all TCP and DNS now goes through Tor; UDP/IPv6 blocked\n   tip: restart your browser so no old connections survive",
+   "delay": 1800
+  },
+  "sudo magma-opsec anon off": {
+   "set": {
+    "anon": false
+   },
+   "out": "\u001b[38;2;255;106;0m::\u001b[0m anonymous mode \u001b[1mOFF\u001b[0m"
+  },
+  "curl https://check.torproject.org/api/ip": {
+   "out": "{\"IsTor\":false,\"IP\":\"203.0.113.42\"}",
+   "when": [
+    {
+     "if": {
+      "anon": true
+     },
+     "out": "{\"IsTor\":true,\"IP\":\"185.220.101.47\"}"
+    }
+   ]
+  },
+  "sudo magma-opsec killswitch on": {
+   "set": {
+    "ks": true
+   },
+   "out": "\u001b[38;2;255;106;0m::\u001b[0m \u001b[32mkill switch ON\u001b[0m — only VPN interfaces can reach the internet\n   allowed VPN endpoints: 198.51.100.7:51820"
+  },
+  "sudo magma-opsec killswitch off": {
+   "set": {
+    "ks": false
+   },
+   "out": "\u001b[38;2;255;106;0m::\u001b[0m kill switch \u001b[1mOFF\u001b[0m"
+  },
+  "sudo magma-opsec level {arg}": {
+   "args": [
+    "standard",
+    "strict",
+    "paranoid"
+   ],
+   "set": {
+    "level": "{arg}"
+   },
+   "out": "\u001b[38;2;255;106;0m::\u001b[0m OPSEC level set to \u001b[1m{arg}\u001b[0m\n   kernel parameter changes take effect after a reboot"
+  },
+  "sudo magma-opsec dns {arg}": {
+   "args": [
+    "quad9",
+    "mullvad",
+    "cloudflare"
+   ],
+   "out": "\u001b[38;2;255;106;0m::\u001b[0m DNS provider: {arg}"
+  },
+  "sudo magma-opsec mac new": {
+   "out": "\u001b[38;2;255;106;0m::\u001b[0m reconnecting 'Wired connection 1' with a new MAC\n   new MAC: 7e:3a:91:c4:0b:5f"
+  },
+  "magma-mode": {
+   "alias": "magma-mode list"
+  },
+  "magma-mode list": {
+   "out": "\u001b[38;2;255;106;0m\u001b[1mMagma modes\u001b[0m\n  {mark:daily} daily    Daily Use          \u001b[2mEverything for everyday work, like Linux Mint\u001b[0m\n  {mark:compat} compat   Android & Windows  \u001b[2mRun Android and Windows apps natively\u001b[0m\n  {mark:cyber} cyber    Cybersecurity      \u001b[2mPenetration testing & forensics toolkit, like Kali\u001b[0m\n  {mark:gaming} gaming   Gaming             \u001b[2mSteam, Proton and CachyOS gaming tweaks\u001b[0m\n  {mark:winvm} winvm    Windows VM         \u001b[2mWindows 10 LTSC in QEMU/KVM with GPU passthrough\u001b[0m\n  {mark:lite} lite     Lite               \u001b[2mLightweight and fast for older hardware\u001b[0m"
+  },
+  "magma-mode current": {
+   "out": "{modes}"
+  },
+  "sudo magma-mode enable {arg}": {
+   "args": [
+    "daily",
+    "compat",
+    "cyber",
+    "gaming",
+    "winvm",
+    "lite"
+   ],
+   "add_mode": "{arg}",
+   "out": "\u001b[38;2;255;106;0m::\u001b[0m enabling \u001b[1m{arg}\u001b[0m\n:: Synchronizing package databases...\n magma          2.1 KiB\n cachyos-v3   384.6 KiB\n core         117.2 KiB\n extra          8.1 MiB\n:: Packages to install: {pkgs}\n\u001b[2m(downloading and installing…)\u001b[0m\n\u001b[38;2;255;106;0m::\u001b[0m \u001b[32m{arg} enabled\u001b[0m",
+   "delay": 2200
+  },
+  "sudo magma-mode disable {arg}": {
+   "args": [
+    "daily",
+    "compat",
+    "cyber",
+    "gaming",
+    "winvm",
+    "lite"
+   ],
+   "remove_mode": "{arg}",
+   "out": "\u001b[38;2;255;106;0m::\u001b[0m {arg} disabled"
+  },
+  "sudo magma-mode blackarch": {
+   "out": "This adds the third-party BlackArch repository (https://blackarch.org) to pacman.\n\u001b[38;2;255;106;0m::\u001b[0m \u001b[32mBlackArch enabled.\u001b[0m Examples:\n   sudo pacman -S ffuf nuclei feroxbuster seclists"
+  },
+  "magma-android setup": {
+   "requires_mode": "compat",
+   "out": "\u001b[38;2;255;106;0m::\u001b[0m preparing Android (VANILLA) — this downloads about 1 GB\n[Downloading] 100.00% 812.4 MB/812.4 MB  system.img\n[Downloading] 100.00% 196.3 MB/196.3 MB  vendor.img\n\u001b[38;2;255;106;0m::\u001b[0m \u001b[1mAndroid is ready.\u001b[0m Open it from the menu (Android) or run: magma-android show",
+   "delay": 2000
+  },
+  "magma-android install app.apk": {
+   "requires_mode": "compat",
+   "out": "\u001b[38;2;255;106;0m::\u001b[0m installing app.apk\nSuccess"
+  },
+  "magma-windows run setup.exe": {
+   "requires_mode": "compat",
+   "out": "\u001b[38;2;255;106;0m::\u001b[0m creating Wine prefix ~/.local/share/magma/wine/default\nwine: configuration in L\"/home/{user}/.local/share/magma/wine/default\" has been updated.\n\u001b[2m(the Windows installer window opens on your desktop)\u001b[0m"
+  },
+  "magma-winvm check": {
+   "out": "\u001b[1mMagma Windows VM — host check\u001b[0m\n\n  CPU virtualization (AMD-V):  \u001b[32myes\u001b[0m\n  KVM available:                \u001b[32myes\u001b[0m\n  IOMMU enabled:                \u001b[32myes\u001b[0m  (31 groups)\n  libvirt:                      \u001b[32myes\u001b[0m\n\n\u001b[1mGraphics cards\u001b[0m\n  0000:0c:00.0  [1002:164e]  AMD Raphael [Radeon Graphics]\n      IOMMU group 19: cleanly isolated ✔\n  0000:03:00.0  [1002:747e]  AMD Navi 32 [Radeon RX 7800 XT]\n      IOMMU group 14: cleanly isolated ✔\n\nTwo GPUs found: keep 0000:0c:00.0 (drives your screen) for Magma, give 0000:03:00.0 to Windows:\n   sudo magma-winvm passthrough 0000:03:00.0"
+  },
+  "magma-update": {
+   "out": "\n\u001b[38;2;255;106;0m::\u001b[0m \u001b[1mSystem packages (Arch + CachyOS + Magma)\u001b[0m\n   a Btrfs snapshot is taken automatically before the update\n:: Synchronizing package databases...\n:: Starting full system upgrade...\n\u001b[2mPackages (6) linux-cachyos-7.3.9-1  mesa-26.3.2-1  magma-store-1.0.1-1 ...\u001b[0m\n\n\u001b[38;2;255;106;0m::\u001b[0m \u001b[1mFlatpak apps\u001b[0m\nNothing to do.\n\n\u001b[38;2;255;106;0m::\u001b[0m \u001b[1mFirmware\u001b[0m\n   no firmware updates\n\n\u001b[38;2;255;106;0m::\u001b[0m \u001b[1mMagma Linux is up to date.\u001b[0m",
+   "delay": 2000
+  },
+  "sudo pacman -Syu": {
+   "alias": "magma-update"
+  },
+  "sudo pacman -S {arg}": {
+   "install": "{arg}",
+   "out": "resolving dependencies...\nlooking for conflicting packages...\n\nPackages (1) {arg}\n\n:: Proceed with installation? [Y/n] y\n(1/1) checking keys in keyring\n(1/1) checking package integrity\n(1/1) installing {arg}",
+   "delay": 1200
+  },
+  "nmap -sV scanme.nmap.org": {
+   "requires_mode": "cyber",
+   "out": "Starting Nmap 7.993 ( https://nmap.org )\nNmap scan report for scanme.nmap.org (45.33.32.156)\nPORT      STATE SERVICE    VERSION\n22/tcp    open  ssh        OpenSSH 6.6.1p1 Ubuntu\n80/tcp    open  http       Apache httpd 2.4.7 ((Ubuntu))\n9929/tcp  open  nping-echo Nping echo\nNmap done: 1 IP address (1 host up) scanned in 9.81 seconds",
+   "delay": 1800
+  },
+  "whoami": {
+   "out": "{user}"
+  },
+  "uname -a": {
+   "out": "Linux magma 7.3.8-1-cachyos #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux"
+  },
+  "ls": {
+   "out": "\u001b[38;2;255;106;0mDesktop\u001b[0m  \u001b[38;2;255;106;0mDocuments\u001b[0m  \u001b[38;2;255;106;0mDownloads\u001b[0m  \u001b[38;2;255;106;0mMusic\u001b[0m  \u001b[38;2;255;106;0mPictures\u001b[0m  \u001b[38;2;255;106;0mVideos\u001b[0m  setup.exe  app.apk"
+  },
+  "cat /etc/os-release": {
+   "out": "NAME=\"Magma Linux\"\nPRETTY_NAME=\"Magma Linux\"\nID=magma\nID_LIKE=\"arch\"\nBUILD_ID=rolling\nANSI_COLOR=\"38;2;255;106;0\"\nLOGO=magma-logo"
+  },
+  "magma-wallpaper": {
+   "out": "wallpaper-MagmaEmbers.png\nwallpaper-MagmaLavaFlow.png\nwallpaper-MagmaPixelField.png\nwallpaper-MagmaVolcano.png\nwallpaper-magma-minimal.png\nwallpaper-magma.png"
+  }
+ }
+}

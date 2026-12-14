@@ -15,7 +15,9 @@ from PySide6.QtWidgets import (
     QPushButton, QRadioButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
+DISCORD = "https://discord.gg/7Z6QDQkqsU"
+WEBSITE = "https://vicstyless.github.io/MagmaLinux/"
 MODES_DIR = Path("/usr/share/magma/modes")
 MODES_STATE = Path("/etc/magma/modes/enabled")
 BRAND = Path("/usr/share/magma/branding")
@@ -38,6 +40,8 @@ QPushButton {{ background: #2a1a14; border: 1px solid #4a342c; border-radius: 8p
 QPushButton:hover {{ border-color: {ACCENT}; }}
 QPushButton#primary {{ background: {ACCENT}; color: #140d0b; font-weight: bold; border: none; }}
 QPushButton#primary:hover {{ background: #ff8a32; }}
+QPushButton#discord {{ background: #5865f2; color: #ffffff; font-weight: bold; border: none; padding: 10px 20px; }}
+QPushButton#discord:hover {{ background: #6d78f5; }}
 QPushButton#big {{ background: {ACCENT}; color: #140d0b; font-weight: 800; font-size: 13pt; padding: 14px 28px; border: none; border-radius: 10px; }}
 QPlainTextEdit {{ background: #0e0807; border: 1px solid #3a2a24; border-radius: 8px; font-family: 'JetBrainsMono Nerd Font', monospace; font-size: 9.5pt; }}
 QRadioButton::indicator, QCheckBox::indicator {{ width: 12px; height: 12px; border: 2px solid #6a5248; border-radius: 7px; background: #140d0b; }}
@@ -66,6 +70,10 @@ def run_in_terminal(command: str) -> None:
     script = (f"printf '\\033[38;2;255;106;0m:: %s\\033[0m\\n\\n' {shlex.quote(command)}; {command}; "
               "echo; read -r -p 'Done — press Enter to close.' _")
     subprocess.Popen(which_terminal() + ["bash", "-c", script], start_new_session=True)
+
+
+def open_url(url: str) -> None:
+    subprocess.Popen(["xdg-open", url], start_new_session=True)
 
 
 def read_mode(path: Path) -> dict:
@@ -176,8 +184,11 @@ class WelcomePage(QWidget):
                                 "lets you choose your desktop (KDE Plasma and/or Hyprland), your "
                                 "modes and full-disk encryption."))
             lay.addSpacing(10)
-            lay.addWidget(button("  Install Magma Linux", win.launch_installer, name="big"),
-                          alignment=Qt.AlignLeft)
+            row = QHBoxLayout()
+            row.addWidget(button("  Install Magma Linux", win.launch_installer, name="big"))
+            row.addWidget(button("  Join our Discord", lambda: open_url(DISCORD), name="discord"))
+            row.addStretch(1)
+            lay.addLayout(row)
         else:
             lay.addWidget(heading("First steps", "h2"))
             grid = QGridLayout()
@@ -194,19 +205,27 @@ class WelcomePage(QWidget):
                  lambda: run_in_terminal("magma-android setup")),
                 ("Windows apps", "Wine + Proton: double-click any .exe.",
                  lambda: run_in_terminal("magma-windows setup")),
+                ("Community", "Join the Magma Linux Discord for help and news.",
+                 lambda: open_url(DISCORD)),
                 ("Snapshots", "Back up your system with Btrfs snapshots.",
                  lambda: subprocess.Popen(["btrfs-assistant-launcher"]) if shutil.which("btrfs-assistant-launcher")
                  else run_in_terminal("sudo pacman -S --needed btrfs-assistant snapper")),
             ]
             for i, (title, desc, fn) in enumerate(steps):
                 card = QFrame(objectName="card")
+                card.setMinimumHeight(122)
                 cl = QVBoxLayout(card)
                 cl.addWidget(QLabel(f"<b>{title}</b>"))
                 cl.addWidget(muted(desc))
                 cl.addWidget(button("Open", fn), alignment=Qt.AlignLeft)
                 grid.addWidget(card, i // 3, i % 3)
-            lay.addLayout(grid)
-        lay.addStretch(1)
+            holder = QWidget()
+            holder.setLayout(grid)
+            scroll = QScrollArea(widgetResizable=True)
+            scroll.setWidget(holder)
+            lay.addWidget(scroll, 1)
+        if is_live():
+            lay.addStretch(1)
 
 
 class ModesPage(QWidget):
@@ -401,6 +420,12 @@ class AboutPage(QWidget):
             "<code>magma-mode blackarch</code> — add 2,800+ security tools<br>"
             "<code>fastfetch</code> — system summary</p>"
             "<p>Help: the Arch Wiki (wiki.archlinux.org) covers almost everything.</p>"))
+        links = QHBoxLayout()
+        links.addWidget(button("Discord", lambda: open_url(DISCORD), name="discord"))
+        links.addWidget(button("Website", lambda: open_url(WEBSITE)))
+        links.addWidget(button("Source code", lambda: open_url("https://github.com/VIcStyless/MagmaLinux")))
+        links.addStretch(1)
+        lay.addLayout(links)
         info = QPlainTextEdit(readOnly=True)
         import re
         info.setPlainText(re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]", "", capture(["fastfetch", "--logo", "none", "--pipe"])))

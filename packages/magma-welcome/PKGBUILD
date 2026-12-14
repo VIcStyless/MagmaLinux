@@ -1,7 +1,7 @@
 # Maintainer: Magma Linux
 pkgname=magma-welcome
 pkgver=1.0.0
-pkgrel=2
+pkgrel=3
 pkgdesc="Magma Linux welcome app: installer launcher, modes, privacy & security"
 arch=('any')
 license=('GPL-3.0-or-later')

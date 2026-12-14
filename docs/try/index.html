@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try Magma Linux — simulator</title>
+<meta name="description" content="Try Magma Linux in your browser: a simulation of Magma Desktop, Magma Terminal, Magma Store, OPSEC tools and the installer. Nothing is installed or emulated.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="sim.css">
+</head>
+<body>
+
+<!-- boot sequence -->
+<div id="boot">
+  <div id="boot-menu" class="boot-stage">
+    <div class="limine-help"><b>ARROWS</b> Select &nbsp; <b>ENTER</b> Boot &nbsp; <b>E</b> Edit</div>
+    <img src="../assets/magma-logo-512.png" alt="" class="pixel boot-logo">
+    <pre class="limine-tree">[-] Magma Linux
+ ├──▶ <span class="sel">linux-cachyos</span>
+ ├──▶ linux-cachyos-lts
+ └─[+] Snapshots</pre>
+    <div class="boot-note">This is a <b>simulation</b> of Magma Linux in your browser — nothing is installed or emulated.</div>
+    <button id="boot-start" class="big">▶ Boot Magma Linux</button>
+    <div class="boot-sub"><a href="../">← back to the website</a></div>
+  </div>
+  <div id="boot-log" class="boot-stage hidden"></div>
+</div>
+
+<!-- desktop -->
+<div id="desktop" class="hidden">
+  <header id="bar">
+    <div class="left">
+      <button id="bar-logo" title="Applications"><img src="../assets/magma-logo-64.png" alt="" class="pixel"></button>
+      <span class="ws active">1</span><span class="ws">2</span><span class="ws">3</span>
+      <span id="bar-title"></span>
+    </div>
+    <div id="bar-clock"></div>
+    <div class="right">
+      <span class="chip" id="chip-opsec" title="Magma OPSEC — click for details">🛡 strict · firewall</span>
+      <span class="chip">🖧 Wired</span>
+      <span class="chip">🔊 60%</span>
+      <span class="chip">🔋 92%</span>
+      <button id="bar-power" title="Power">⏻</button>
+    </div>
+  </header>
+  <div id="windows"></div>
+  <nav id="dock"></nav>
+  <div id="launcher" class="hidden">
+    <input id="launcher-search" placeholder="Search apps…" autocomplete="off">
+    <div class="hint">Enter to open · Esc to close</div>
+    <div id="launcher-grid"></div>
+  </div>
+  <div id="toasts"></div>
+</div>
+
+<noscript>The Magma simulator needs JavaScript.</noscript>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
