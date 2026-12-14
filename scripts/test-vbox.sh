@@ -32,6 +32,11 @@ key() {
         alt-i) echo "38 17 97 b8" ;;
         alt-f4) echo "38 3e be b8" ;;
         ctrl-alt-t) echo "1d 38 14 94 b8 9d" ;;
+        super-enter) echo "e0 5b 1c 9c e0 db" ;;
+        super-t) echo "e0 5b 14 94 e0 db" ;;
+        super-f1) echo "e0 5b 3b bb e0 db" ;;
+        super-2) echo "e0 5b 03 83 e0 db" ;;
+        super-1) echo "e0 5b 02 82 e0 db" ;;
         *) echo "unknown key $1" >&2; exit 2 ;;
     esac
 }

@@ -8,5 +8,6 @@ export QT_QPA_PLATFORM="wayland;xcb" GDK_BACKEND="wayland,x11,*" SDL_VIDEODRIVER
 export MOZ_ENABLE_WAYLAND=1 ELECTRON_OZONE_PLATFORM_HINT=auto _JAVA_AWT_WM_NONREPARENTING=1
 export XCURSOR_THEME="${XCURSOR_THEME:-breeze_cursors}" XCURSOR_SIZE="${XCURSOR_SIZE:-24}"
 [ -f /usr/lib/qt6/plugins/platformthemes/KDEPlasmaPlatformTheme6.so ] && export QT_QPA_PLATFORMTHEME=kde
-# a lite-mode PC skips the blur-free extras too (nothing to do: magma-wm has no effects)
+# VMs (VirtualBox, VMware…) often cannot share GPU buffers with Xwayland: render X11 apps in software there
+systemd-detect-virt -q 2>/dev/null && export XWAYLAND_NO_GLAMOR=1
 exec magma-wm "$@"

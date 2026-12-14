@@ -46,6 +46,7 @@
 #include <wlr/backend/session.h>
 #include <wlr/interfaces/wlr_buffer.h>
 #include <wlr/render/allocator.h>
+#include <wlr/render/pixman.h>
 #include <wlr/render/wlr_renderer.h>
 #include <wlr/types/wlr_compositor.h>
 #include <wlr/types/wlr_cursor.h>
@@ -903,8 +904,8 @@ static void view_destroy_common(struct view *v) {
 static void xdg_update_ssd(struct view *v) {
 	bool ssd = false;
 	if (v->xdg_deco) {
-		ssd = v->xdg_deco->current.mode == WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE ||
-			v->xdg_deco->pending.mode == WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE;
+		/* magma-wm always answers "server side": once the client has the object, we draw */
+		ssd = true;
 	} else if (v->server->kde_deco_mgr) {
 		struct wlr_server_decoration *d;
 		wl_list_for_each(d, &v->server->kde_deco_mgr->decorations, link) {
@@ -914,6 +915,14 @@ static void xdg_update_ssd(struct view *v) {
 	}
 	if (ssd != v->ssd) {
 		v->ssd = ssd;
+		if (v->mapped && (v->maximized || view_is_tiled(v))) {
+			arrange_workspace(v->server, v->ws);
+		} else if (v->mapped && !v->fullscreen) {
+			/* the title bar appeared after placement: keep it below panels */
+			struct output *o = view_output(v);
+			if (o && v->y - deco_top(v) < o->usable.y) v->y = o->usable.y + deco_top(v);
+			if (v->type == VIEW_X11) wlr_xwayland_surface_configure(v->xsurface, v->x, v->y, v->w, v->h);
+		}
 		view_place_tree(v);
 		view_update_deco(v);
 	}
@@ -1120,6 +1129,7 @@ static void new_xdg_deco(struct wl_listener *l, void *data) {
 	wl_signal_add(&d->events.destroy, &v->deco_destroy);
 	if (v->xdg->base->initialized)
 		wlr_xdg_toplevel_decoration_v1_set_mode(d, WLR_XDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
+	if (v->mapped) xdg_update_ssd(v);
 }
 
 static void new_kde_deco(struct wl_listener *l, void *data) {
@@ -1430,7 +1440,22 @@ static void arrange_layers(struct output *o) {
 	}
 	bool changed = memcmp(&usable, &o->usable, sizeof usable) != 0;
 	o->usable = usable;
-	if (changed) arrange_all(s);
+	if (!changed) return;
+	/* a panel appeared or moved: keep floating windows' title bars reachable */
+	struct view *v;
+	wl_list_for_each(v, &s->views, link) {
+		if (!v->mapped || v->maximized || v->fullscreen || view_is_tiled(v) || view_output(v) != o) continue;
+		struct wlr_box f = view_frame(v);
+		int ny = f.y;
+		if (f.y + f.height > usable.y + usable.height) ny = usable.y + usable.height - f.height;
+		if (ny < usable.y) ny = usable.y;
+		if (ny != f.y) {
+			v->y += ny - f.y;
+			view_place_tree(v);
+			if (v->type == VIEW_X11) wlr_xwayland_surface_configure(v->xsurface, v->x, v->y, v->w, v->h);
+		}
+	}
+	arrange_all(s);
 }
 
 static struct wlr_scene_tree *layer_tree(struct server *s, enum zwlr_layer_shell_v1_layer ly) {
@@ -2553,10 +2578,10 @@ static char *ipc_state(struct server *s) {
 		fputs(",\"title\":", f);
 		json_str(f, view_title(v));
 		fprintf(f, ",\"workspace\":%d,\"focused\":%s,\"minimized\":%s,\"maximized\":%s,\"fullscreen\":%s,"
-			"\"xwayland\":%s,\"x\":%d,\"y\":%d,\"width\":%d,\"height\":%d}",
+			"\"xwayland\":%s,\"ssd\":%s,\"x\":%d,\"y\":%d,\"width\":%d,\"height\":%d}",
 			v->ws, v == s->focused ? "true" : "false", v->minimized ? "true" : "false",
 			v->maximized ? "true" : "false", v->fullscreen ? "true" : "false",
-			v->type == VIEW_X11 ? "true" : "false", v->x, v->y, v->w, v->h);
+			v->type == VIEW_X11 ? "true" : "false", v->ssd ? "true" : "false", v->x, v->y, v->w, v->h);
 		first = false;
 	}
 	fputs("],\"occupied\":[", f);
@@ -2874,6 +2899,7 @@ int main(int argc, char **argv) {
 	s.new_lock.notify = new_lock;
 	wl_signal_add(&s.lock_mgr->events.new_lock, &s.new_lock);
 
+	if (wlr_renderer_is_pixman(s.renderer)) setenv("XWAYLAND_NO_GLAMOR", "1", false);
 	s.xwayland = wlr_xwayland_create(s.display, s.compositor, true);
 	if (s.xwayland) {
 		s.xwayland_ready.notify = xwayland_ready;
@@ -2900,7 +2926,7 @@ int main(int argc, char **argv) {
 	wl_event_loop_add_signal(s.loop, SIGTERM, handle_signal, &s);
 	wl_event_loop_add_signal(s.loop, SIGINT, handle_signal, &s);
 	wl_event_loop_add_signal(s.loop, SIGHUP, handle_signal, &s);
-	signal(SIGCHLD, SIG_IGN);
+	/* SIGCHLD stays default: Xwayland (and its xkbcomp) must be able to wait for children */
 
 	wlr_cursor_set_xcursor(s.cursor, s.cursor_mgr, "default");
 	for (int i = 0; i < s.cfg.nautostart; i++) spawn(s.cfg.autostart[i]);

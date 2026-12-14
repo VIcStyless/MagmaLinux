@@ -45,12 +45,12 @@ xdo "$NEXT" 3
 xdo "$NEXT" 3
 for m in "$@"; do
     case $m in
-        nocompat) xdo "mousemove 321 241 click 1" ;;   # Android & Windows is on by default
-        cyber) xdo "mousemove 321 262 click 1" ;;
-        gaming) xdo "mousemove 321 283 click 1" ;;
-        winvm) xdo "mousemove 321 304 click 1" ;;
-        lite) xdo "mousemove 321 325 click 1" ;;
-        vm) xdo "mousemove 321 346 click 1" ;;
+        nocompat) xdo "mousemove 321 262 click 1" ;;   # Android & Windows is on by default
+        cyber) xdo "mousemove 321 283 click 1" ;;
+        gaming) xdo "mousemove 321 304 click 1" ;;
+        winvm) xdo "mousemove 321 325 click 1" ;;
+        lite) xdo "mousemove 321 346 click 1" ;;
+        vm) xdo "mousemove 321 367 click 1" ;;
     esac
 done
 shot 03-modes
