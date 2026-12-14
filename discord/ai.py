@@ -1,15 +1,18 @@
-"""🤖 Magma AI — answers questions with Claude (Anthropic API).
+"""🤖 Magma AI — answers questions in /ask, @Magma mentions and #ask-ai.
 
-Ask with /ask, by mentioning @Magma, or by writing in #ask-ai.
-Needs ANTHROPIC_API_KEY (Fly secret, see set-ai-key.sh); without it the bot
-falls back to FAQ answers. Per-user and per-server daily limits keep the bill
-predictable.
+Providers (Fly secrets, see set-ai-key.sh), first one set wins:
+  GROQ_API_KEY       free tier, no card (console.groq.com)        -> open models (gpt-oss / Llama)
+  GEMINI_API_KEY     free tier, no card (aistudio.google.com)     -> Gemini Flash
+  ANTHROPIC_API_KEY  pay-as-you-go (console.anthropic.com)        -> Claude
+Without any key the bot falls back to FAQ answers. Daily limits keep usage
+inside the free tiers.
 """
 import logging
 import os
 import time
 from collections import defaultdict, deque
 
+import aiohttp
 import anthropic
 import discord
 
@@ -24,7 +27,20 @@ SERVER_DAILY = int(os.environ.get("AI_SERVER_DAILY", 400))
 COOLDOWN = 6
 MEMORY = 6                       # messages kept per user (3 exchanges), forgotten after 30 min
 
-client = anthropic.AsyncAnthropic() if os.environ.get("ANTHROPIC_API_KEY") else None
+# OpenAI-compatible free providers: (env var, base URL, preferred models, label)
+FREE = [
+    ("GROQ_API_KEY", "https://api.groq.com/openai/v1",
+     ["openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b", "llama-3.1-8b-instant"], "Groq"),
+    ("GEMINI_API_KEY", "https://generativelanguage.googleapis.com/v1beta/openai",
+     ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite"], "Gemini"),
+]
+PROVIDER = None                  # (label, base, key, model) for free providers
+for _env, _base, _models, _label in FREE:
+    if os.environ.get(_env):
+        PROVIDER = [_label, _base, os.environ[_env], os.environ.get("AI_MODEL") or _models[0], _models]
+        break
+client = anthropic.AsyncAnthropic() if (PROVIDER is None and os.environ.get("ANTHROPIC_API_KEY")) else None
+_session = None
 _last = {}
 _history = defaultdict(lambda: deque(maxlen=MEMORY))
 _touched = {}
@@ -70,7 +86,72 @@ SYSTEM = _knowledge()
 
 
 def status():
-    return "on" if client else "off"
+    if PROVIDER:
+        return f"on ({PROVIDER[0]}, {PROVIDER[3]})"
+    return f"on (Claude, {MODEL})" if client else "off"
+
+
+async def _pick_model():
+    """Use the first preferred model the provider still serves (model names change over time)."""
+    label, base, key, model, prefs = PROVIDER
+    try:
+        async with _http().get(f"{base}/models", headers={"Authorization": f"Bearer {key}"},
+                               timeout=aiohttp.ClientTimeout(total=15)) as r:
+            data = await r.json(content_type=None)
+        ids = {m.get("id", "").removeprefix("models/") for m in data.get("data", [])}
+    except Exception as e:  # noqa: BLE001
+        log.warning("Magma AI: can't list %s models: %s", label, e)
+        return
+    if model in ids or not ids:
+        return
+    for m in prefs:
+        if m in ids:
+            PROVIDER[3] = m
+            log.info("Magma AI: %s model -> %s", label, m)
+            return
+    log.warning("Magma AI: none of %s offered by %s", prefs, label)
+
+
+def _http():
+    global _session
+    if _session is None or _session.closed:
+        _session = aiohttp.ClientSession()
+    return _session
+
+
+_picked = False
+
+
+async def _ask_free(messages):
+    global _picked
+    if not _picked:
+        _picked = True
+        await _pick_model()
+    label, base, key, model, _ = PROVIDER
+    body = {"model": model, "max_tokens": 1500, "temperature": 0.6,
+            "messages": [{"role": "system", "content": SYSTEM}, *messages]}
+    try:
+        async with _http().post(f"{base}/chat/completions", json=body,
+                                headers={"Authorization": f"Bearer {key}"},
+                                timeout=aiohttp.ClientTimeout(total=60)) as r:
+            data = await r.json(content_type=None)
+            code = r.status
+    except (aiohttp.ClientError, TimeoutError) as e:
+        log.warning("Magma AI: %s unreachable: %s", label, e)
+        return None, "Magma AI can't reach its brain right now — try again later."
+    if code in (401, 403):
+        log.error("Magma AI: the %s API key is invalid", label)
+        return None, "Magma AI is misconfigured (invalid API key) — the team has been told."
+    if code == 429:
+        return None, "Magma AI is busy right now (free-tier limit) — try again in a minute."
+    if code != 200:
+        log.warning("Magma AI: %s error %s %s", label, code, str(data)[:300])
+        return None, "Magma AI couldn't answer right now — try again later."
+    try:
+        text = data["choices"][0]["message"].get("content") or ""
+    except (KeyError, IndexError, TypeError):
+        return None, "Magma AI couldn't answer right now — try again later."
+    return text.strip() or "…", None
 
 
 def _limited(user_id):
@@ -99,7 +180,7 @@ async def answer(user, question, context=""):
     question = question.strip()[:2000]
     if not question:
         return "Ask me anything — Linux, Magma, code, security, homework…"
-    if client is None:
+    if client is None and PROVIDER is None:
         return _fallback(question)
     if (msg := _limited(user.id)):
         return msg
@@ -112,6 +193,13 @@ async def answer(user, question, context=""):
     hist = _history[user.id]
     content = (f"[{user.display_name} asks{(' in #' + context) if context else ''}]\n{question}")
     messages = [*hist, {"role": "user", "content": content}]
+    if PROVIDER:
+        text, err = await _ask_free(messages)
+        if err:
+            return err
+        hist.append({"role": "user", "content": content})
+        hist.append({"role": "assistant", "content": text})
+        return text
     try:
         resp = await client.beta.messages.create(
             model=MODEL,
