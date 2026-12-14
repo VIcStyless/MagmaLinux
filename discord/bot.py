@@ -116,13 +116,16 @@ class Magma(discord.Client):
         log.info("Magma ready as %s in %d guild(s)", self.user, len(self.guilds))
         await self.change_presence(activity=discord.Game("Magma Linux · /download"))
         for g in self.guilds:
-            await build_server(self, g)
+            await build_server(self, g, sync=True)
 
     async def on_guild_join(self, guild):
         log.info("joined %s — building the server", guild.name)
         await build_server(self, guild, sync=True)
 
     async def on_member_join(self, member):
+        if member.bot:                # a new bot: give it access to the bot-only channels
+            await build_server(self, member.guild, sync=True)
+            return
         ch = channel(member.guild, "welcome")
         if ch:
             e = embed(f"Welcome, {member.display_name}! 🌋",
@@ -160,8 +163,13 @@ def overwrites_for(guild, mode):
     read_only = discord.PermissionOverwrite(view_channel=True, send_messages=False, add_reactions=True,
                                             connect=False, create_public_threads=False)
     hidden = discord.PermissionOverwrite(view_channel=False)
+    bot_perms = discord.PermissionOverwrite(view_channel=True, send_messages=True, manage_messages=True,
+                                            embed_links=True, attach_files=True, read_message_history=True)
     ow = {me: discord.PermissionOverwrite(view_channel=True, send_messages=True, manage_messages=True,
                                           embed_links=True, attach_files=True, manage_channels=True)}
+    for m in guild.members:          # every bot (e.g. Magma Sentinel) can post its panels and logs
+        if m.bot and m != me:
+            ow[m] = bot_perms
     for s in staff:
         if s:
             ow[s] = discord.PermissionOverwrite(view_channel=True, send_messages=True, manage_messages=True,
@@ -523,16 +531,32 @@ class Sentinel(discord.Client):
     async def setup_hook(self):
         self.add_view(VerifyView())
         await self.tree.sync()
+        self.verify_watch.start()
+
+    @tasks.loop(minutes=3)
+    async def verify_watch(self):
+        """Post the verification panel as soon as Magma has given us access."""
+        for g in self.guilds:
+            try:
+                await self.ensure_verify_post(g)
+            except discord.HTTPException as e:
+                log.info("verify panel not posted yet in %s: %s", g.name, e)
+
+    @verify_watch.before_loop
+    async def before_verify(self):
+        await self.wait_until_ready()
 
     async def on_ready(self):
         log.info("Sentinel ready as %s", self.user)
         await self.change_presence(activity=discord.Activity(type=discord.ActivityType.watching, name="over Magma"))
-        for g in self.guilds:
-            await self.ensure_verify_post(g)
+        # verify_watch posts the panel once Magma has set the permissions
 
     async def on_guild_join(self, guild):
-        await asyncio.sleep(20)          # let Magma create #verify first
-        await self.ensure_verify_post(guild)
+        await asyncio.sleep(30)          # let Magma create #verify and grant access first
+        try:
+            await self.ensure_verify_post(guild)
+        except discord.HTTPException:
+            pass                         # verify_watch retries
 
     async def ensure_verify_post(self, guild):
         ch = channel(guild, "verify")
