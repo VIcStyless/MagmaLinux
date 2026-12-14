@@ -110,3 +110,24 @@ def welcome_card(name, avatar_bytes, number, guild_name="Magma Linux"):
     img.save(out, "PNG")
     out.seek(0)
     return out
+
+
+def certificate(name, course, emoji, date):
+    w, h = 1000, 620
+    img = _background(w, h, name + course)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([40, 40, w - 40, h - 40], 22, outline=(255, 176, 32), width=4)
+    def centre(text, y, size, fill):
+        f = _fit(d, text, size, w - 160)
+        d.text(((w - d.textlength(text, font=f)) / 2, y), text, font=f, fill=fill)
+    centre("MAGMA ACADEMY", 80, 30, (255, 176, 32))
+    centre("CERTIFICATE OF COMPLETION", 130, 44, (255, 106, 0))
+    centre("This certifies that", 220, 24, (168, 150, 142))
+    centre(name, 265, 64, (240, 230, 224))
+    centre("has completed the course", 360, 24, (168, 150, 142))
+    centre(course, 400, 48, (255, 176, 32))
+    centre(f"{date}  ·  Magma Linux community", 500, 22, (168, 150, 142))
+    out = io.BytesIO()
+    img.save(out, "PNG")
+    out.seek(0)
+    return out

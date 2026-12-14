@@ -107,3 +107,27 @@ def drop_room(channel):
 
 def rooms():
     return [r[0] for r in db.execute("SELECT channel FROM rooms")]
+
+
+# ---------------------------------------------------------------- academy
+db.execute("CREATE TABLE IF NOT EXISTS courses (guild INTEGER, user INTEGER, course TEXT, done INTEGER, "
+           "PRIMARY KEY (guild, user, course))")
+
+
+def course_progress(guild, user, course):
+    row = db.execute("SELECT done FROM courses WHERE guild=? AND user=? AND course=?", (guild, user, course)).fetchone()
+    return row[0] if row else 0
+
+
+def set_course_progress(guild, user, course, done):
+    db.execute("INSERT INTO courses(guild, user, course, done) VALUES(?,?,?,?) "
+               "ON CONFLICT(guild, user, course) DO UPDATE SET done=excluded.done", (guild, user, course, done))
+
+
+def count(key, day_limit=None):
+    """Increment a per-day counter (rate limits); returns the new value."""
+    import datetime
+    k = f"count:{datetime.date.today().isoformat()}:{key}"
+    n = int(get(k, 0)) + 1
+    put(k, n)
+    return n

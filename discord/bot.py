@@ -78,11 +78,12 @@ class Magma(discord.Client):
         self.catalog = {"apps": []}
         self.peer = None                 # Magma Sentinel (reads message content for the Hall of Lava)
         register_magma_commands(self)
-        features.register(self)
+        features.register(self, with_music=not os.environ.get("FM_TOKEN"))
 
     async def setup_hook(self):
         for v in (RolePicker(), features.TryPanel(), features.TicketPanel(), features.TicketControls(),
-                  features.BugPanel(), features.IdeaPanel()):
+                  features.BugPanel(), features.IdeaPanel(), features.courses.AcademyPanel(), features.games.CTFView(),
+                  *(V() for V in features.staff.VIEWS)):
             self.add_view(v)
         await features.refresh_sim()
         await self.tree.sync()
@@ -116,6 +117,11 @@ class Magma(discord.Client):
 
     async def on_message(self, msg):
         await features.on_message_xp(msg)
+        # @Magma <question> -> Magma AI (mentions carry their content even without the content intent)
+        if (not msg.author.bot and msg.guild and self.user in msg.mentions
+                and layout.canonical(msg.channel.name) != "ask-ai"):
+            question = re.sub(rf"<@!?{self.user.id}>", "", msg.content).strip()
+            await features.ai.reply_to(msg, msg.channel, question)
 
     async def on_voice_state_update(self, member, before, after):
         try:
@@ -181,6 +187,11 @@ def overwrites_for(guild, mode):
         ow[everyone] = hidden
         if member:
             ow[member] = hidden
+    elif mode.startswith("lang:"):
+        ow[everyone] = hidden
+        lang = role(guild, mode[5:])
+        if lang:
+            ow[lang] = allow_all
     return ow
 
 
@@ -193,35 +204,62 @@ async def build_server(bot, guild, sync=False):
     # roles (staff above member above self roles)
     for name, (colour, hoist, mentionable) in layout.STAFF_ROLES.items():
         if not role(guild, name):
-            perms = discord.Permissions.all() if name == "Magma Team" else discord.Permissions(
-                manage_messages=True, kick_members=True, ban_members=True, moderate_members=True,
-                manage_threads=True, mute_members=True, move_members=True, view_audit_log=True)
+            if name in layout.ADMIN_ROLES:
+                perms = discord.Permissions(administrator=True)
+            elif name == "Moderator":
+                perms = discord.Permissions(manage_messages=True, kick_members=True, ban_members=True,
+                                            moderate_members=True, manage_threads=True, mute_members=True,
+                                            move_members=True, view_audit_log=True, manage_nicknames=True)
+            else:   # Helper
+                perms = discord.Permissions(manage_threads=True, mute_members=True, move_members=True)
             await guild.create_role(name=name, colour=discord.Colour(colour), hoist=hoist,
                                     mentionable=mentionable, permissions=perms, reason="Magma setup")
     if not role(guild, layout.MEMBER_ROLE):
         await guild.create_role(name=layout.MEMBER_ROLE, colour=discord.Colour(0xD8CBC4), reason="Magma setup")
-    for name in layout.SELF_ROLES:
+    for name in [*layout.SELF_ROLES, *layout.LANGUAGES, *features.courses.GRAD_ROLES]:
         if not role(guild, name):
-            await guild.create_role(name=name, mentionable=(name == "Release pings"), reason="Magma setup")
+            await guild.create_role(name=name, mentionable=(name in ("Release pings", "Game night")),
+                                    reason="Magma setup")
+    # the server owner gets the Owner role
+    owner_role = role(guild, "👑 Owner")
+    owner = guild.owner or (await guild.fetch_member(guild.owner_id))
+    if owner_role and owner and owner_role not in owner.roles:
+        try:
+            await owner.add_roles(owner_role, reason="server owner")
+        except discord.HTTPException as e:
+            log.warning("owner role: %s", e)
 
-    # categories and channels
-    for cat_name, chans in layout.CATEGORIES:
+    # categories and channels (in blueprint order, below the live stats)
+    for cat_pos, (cat_name, chans) in enumerate(layout.CATEGORIES, start=1):
         cat = discord.utils.get(guild.categories, name=cat_name)
         if not cat:
             cat = await guild.create_category(cat_name, reason="Magma setup")
-        for name, kind, topic, mode in chans:
+
+        for pos, (name, kind, topic, mode) in enumerate(chans):
             ow = overwrites_for(guild, mode)
             ch = channel(guild, name)
+            shown = layout.display(name, kind)
             if ch is None:
                 if kind == "voice":
-                    ch = await guild.create_voice_channel(name, category=cat, overwrites=ow, reason="Magma setup")
+                    ch = await guild.create_voice_channel(shown, category=cat, overwrites=ow, reason="Magma setup")
                 else:
-                    ch = await guild.create_text_channel(name, category=cat, topic=topic, overwrites=ow,
+                    ch = await guild.create_text_channel(shown, category=cat, topic=topic, overwrites=ow,
                                                          reason="Magma setup")
                     if kind == "announcement" and "NEWS" in guild.features:
                         await ch.edit(type=discord.ChannelType.news)
             elif sync:
-                await ch.edit(category=cat, overwrites=ow, reason="Magma setup (sync)")
+                edit = {"category": cat, "overwrites": ow, "position": pos}
+                if ch.name != shown and ch.name != shown.lower():
+                    edit["name"] = shown
+                if kind != "voice" and topic and getattr(ch, "topic", None) != topic:
+                    edit["topic"] = topic
+                try:
+                    await ch.edit(**edit, reason="Magma setup (sync)")
+                except discord.HTTPException as e:
+                    log.warning("sync #%s: %s", name, e)
+
+    if sync:
+        await order_categories(guild)
 
     # server settings and icon
     edits = {"verification_level": discord.VerificationLevel.medium,
@@ -243,31 +281,79 @@ async def build_server(bot, guild, sync=False):
         await features.build_extras(bot, guild)
     except discord.HTTPException as e:
         log.warning("extras: %s", e)
-    # bottom-up: self roles, Member, Heat levels (their colours show), other bots (Sentinel must sit above
-    # Member to hand it out), then staff and Magma itself
-    order = [*layout.SELF_ROLES, layout.MEMBER_ROLE, *(n for n, _c in layout.LEVEL_ROLES.values())]
-    stack = [role(guild, n) for n in order]
-    stack += [r for r in guild.roles if r.managed and r.is_bot_managed() and r != guild.me.top_role]
-    positions = {r: i for i, r in enumerate((r for r in stack if r), start=1)}
-    try:
-        await guild.edit_role_positions(positions, reason="Magma setup")
-    except discord.HTTPException as e:
-        log.warning("role positions: %s", e)
+    await order_roles(guild)
 
     await post_once(guild, "welcome", "magma:welcome", welcome_embed(guild))
     await post_once(guild, "rules", "magma:rules", rules_embed())
-    await post_once(guild, "roles", "magma:roles", roles_embed(), view=RolePicker())
+    await post_once(guild, "roles", "magma:roles", roles_embed(), view=RolePicker(), refresh=sync)
     await post_once(guild, "faq", "magma:faq", faq_embed())
     log.info("%s: server layout is complete", guild.name)
 
 
-async def post_once(guild, chan, marker, e, view=None):
-    """Post a pinned message once; the marker in the footer finds it again."""
+def desired_role_order(guild):
+    """Bottom-up: self roles, languages, graduates, Member, Heat levels, other bots (Sentinel must sit above
+    Member to hand it out), then staff from Helper up to Owner. Magma's own role stays on top."""
+    names = [*layout.SELF_ROLES, *layout.LANGUAGES, *features.courses.GRAD_ROLES, layout.MEMBER_ROLE,
+             *(n for n, _c in layout.LEVEL_ROLES.values())]
+    roles = [role(guild, n) for n in names]
+    roles += [r for r in guild.roles if r.managed and r.is_bot_managed() and r != guild.me.top_role]
+    roles += [role(guild, n) for n in reversed(list(layout.STAFF_ROLES))]
+    return [r for r in roles if r]
+
+
+async def order_categories(guild):
+    """Live stats first, then the blueprint's categories, then anything else (e.g. Discord's defaults)."""
+    names = [layout.STATS_CATEGORY, *(n for n, _c in layout.CATEGORIES)]
+    cats = sorted(guild.categories, key=lambda c: c.position)
+    want = [c for n in names for c in cats if c.name == n] + [c for c in cats if c.name not in names]
+    if [c.id for c in cats] == [c.id for c in want]:
+        return
+    try:
+        await guild._state.http.bulk_channel_update(
+            guild.id, [{"id": c.id, "position": i} for i, c in enumerate(want)], reason="Magma category order")
+    except discord.HTTPException as e:
+        log.warning("category order: %s", e)
+
+
+async def order_roles(guild):
+    """New roles start tied at position 1 and a bot can't place a role above its own. First (only when there are
+    ties) each role is moved just below Magma, lowest first, which makes Discord renumber everything; then the
+    whole order is set in one call with fresh positions."""
+    fresh = {r.id: r.position for r in await guild.fetch_roles()}
+    want = desired_role_order(guild)
+    top = fresh.get(guild.me.top_role.id, 0)
+    if len({fresh.get(r.id) for r in want}) < len(want) or top <= len(want):
+        for r in want:
+            try:
+                top = {x.id: x.position for x in await guild.fetch_roles()}[guild.me.top_role.id]
+                await guild.edit_role_positions({r: max(1, top - 1)}, reason="Magma role order")
+            except discord.HTTPException as e:
+                log.warning("role order (%s): %s", r.name, e)
+                return
+        fresh = {r.id: r.position for r in await guild.fetch_roles()}
+        top = fresh[guild.me.top_role.id]
+    if [r.id for r in sorted(want, key=lambda r: fresh.get(r.id, 0))] == [r.id for r in want]:
+        return
+    base = top - len(want)          # stack the managed roles right below Magma
+    try:
+        await guild.edit_role_positions({r: base + i for i, r in enumerate(want)}, reason="Magma role order")
+    except discord.HTTPException as e:
+        log.warning("role order: %s", e)
+
+
+async def post_once(guild, chan, marker, e, view=None, refresh=False):
+    """Post a pinned message once; the marker in the footer finds it again. refresh=True updates it in place."""
     ch = channel(guild, chan)
     if ch is None:
         return
     async for m in ch.history(limit=50):
         if m.author == guild.me and m.embeds and (m.embeds[0].footer.text or "").endswith(marker):
+            if refresh:
+                e.set_footer(text=f"Magma Linux · {marker}", icon_url=ICON_URL)
+                try:
+                    await m.edit(embed=e, view=view)
+                except discord.HTTPException as ex:
+                    log.warning("refresh %s: %s", marker, ex)
             return
     e.set_footer(text=f"Magma Linux · {marker}", icon_url=ICON_URL)
     msg = await ch.send(embed=e, view=view)
@@ -577,6 +663,7 @@ class Sentinel(discord.Client):
         intents.message_content = True
         super().__init__(intents=intents, allowed_mentions=SAFE_MENTIONS)
         Sentinel.instance = self
+        self.peer = None                 # the Magma bot (answers #ask-ai)
         self.tree = app_commands.CommandTree(self)
         self.msgs = defaultdict(lambda: deque(maxlen=8))
         self.joins = defaultdict(lambda: deque(maxlen=20))
@@ -654,7 +741,14 @@ class Sentinel(discord.Client):
     async def on_message(self, msg: discord.Message):
         if msg.author.bot or not msg.guild:
             return
-        if msg.channel.name == "showcase" and any((a.content_type or "").startswith(("image/", "video/"))
+        name = layout.canonical(getattr(msg.channel, "name", ""))
+        if name == "counting":
+            await features.games.on_counting(msg)
+        elif name == "ask-ai" and self.peer and not lookalike(msg.content) and not SCAM.search(msg.content):
+            magma_channel = self.peer.get_channel(msg.channel.id)
+            if magma_channel:
+                asyncio.create_task(features.ai.reply_to(msg, magma_channel, msg.content))
+        if layout.canonical(msg.channel.name) == "showcase" and any((a.content_type or "").startswith(("image/", "video/"))
                                                    for a in msg.attachments):
             try:
                 await msg.add_reaction("🔥")
@@ -781,7 +875,7 @@ def register_sentinel_commands(bot):
         member_channels = {name for _cat, chans in layout.CATEGORIES for name, kind, _t, mode in chans
                            if mode == "member" and kind != "voice"}
         for ch in inter.guild.text_channels:
-            if ch.name not in member_channels:
+            if layout.canonical(ch.name) not in member_channels:
                 continue
             ow = ch.overwrites_for(member)
             ow.send_messages = not lock
@@ -825,8 +919,13 @@ async def main():
     if not magma_token or not sentinel_token:
         raise SystemExit("set MAGMA_TOKEN and SENTINEL_TOKEN")
     magma, sentinel = Magma(), Sentinel()
-    magma.peer = sentinel
-    await asyncio.gather(magma.start(magma_token), sentinel.start(sentinel_token))
+    magma.peer, sentinel.peer = sentinel, magma
+    bots = [magma.start(magma_token), sentinel.start(sentinel_token)]
+    if os.environ.get("FM_TOKEN"):
+        from music import MagmaFM
+        bots.append(MagmaFM().start(os.environ["FM_TOKEN"]))
+    log.info("Magma AI: %s", features.ai.status())
+    await asyncio.gather(*bots)
 
 
 if __name__ == "__main__":

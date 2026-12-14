@@ -27,8 +27,13 @@ import urllib.parse
 import discord
 from discord import app_commands
 
+import ai
 import cards
+import courses
+import games
 import layout
+import music
+import staff
 import store
 from common import CLOUD, ICON_URL, ORANGE, REPO, REPO_DB, SITE, afetch, channel, embed, is_staff, mention, \
     parse_repo, role
@@ -229,7 +234,7 @@ async def on_message_xp(msg):
     if not r or r[1] <= r[0]:
         return
     new = r[1]
-    text = f"🔥 {msg.author.mention} reached **Heat {new}**!"
+    text = f"{staff.E(msg.guild, 'magma_fire', '🔥')} {msg.author.mention} reached **Heat {new}**!"
     if new in layout.LEVEL_ROLES:
         name = layout.LEVEL_ROLES[new][0]
         reward = role(msg.guild, name)
@@ -272,7 +277,34 @@ async def build_extras(bot, guild):
         "Suggest a feature 💡", "Press the button, describe your idea, and the community votes with 👍 / 👎."),
         view=IdeaPanel())
     await post_once(guild, "announcements", "magma:features-2", features_embed(guild))
+    await post_once(guild, "roles", "magma:languages", staff.language_embed(), view=staff.LanguagePanel())
+    await post_once(guild, "apply-for-staff", "magma:apply", staff.apply_embed(), view=staff.ApplyPanel())
+    await post_once(guild, "academy", "magma:academy", courses.academy_embed(), view=courses.AcademyPanel())
+    await post_once(guild, "games", "magma:games", games.games_embed())
+    await post_once(guild, "counting", "magma:counting", embed(
+        "🔢 Counting", "Count up together: **1, 2, 3…** One number per message, never twice in a row. "
+                      "A wrong number resets the chain to 0. How far can Magma go?"))
+    await post_once(guild, "ask-ai", "magma:ai", ai.intro_embed())
+    await post_once(guild, "music", "magma:fm", music.music_embed())
+    await post_once(guild, "announcements", "magma:features-3", features3_embed(guild))
+    await staff.sync_emojis(guild)
+    await staff.sync_icon(guild)
     await cleanup_rooms(guild)
+
+
+def features3_embed(guild):
+    fire = staff.E(guild, "magma_fire", "🔥")
+    return embed(f"{fire} Magma server 3.0", "\n".join([
+        f"🤖 **Magma AI** — ask anything with `/ask`, in {mention(guild, 'ask-ai')} or by mentioning @Magma",
+        f"🎓 **Magma Academy** — free courses: Linux, Ethical Cybersecurity, Python, AI and Networking · "
+        f"{mention(guild, 'academy')}",
+        f"🎮 **Games** — `/trivia`, `/commandle`, daily `/ctf`, `/typerace` and {mention(guild, 'counting')}",
+        f"🎧 **Magma FM** — radio, podcasts and your files: `/radio` `/podcast` `/play` · {mention(guild, 'music')}",
+        f"🌍 **Languages** — pick yours in {mention(guild, 'roles')} to unlock 🌍 INTERNATIONAL",
+        f"🎫 **Tickets** for support, reports and partnerships · {mention(guild, 'help-desk')}",
+        f"📝 **Join the team** — apply for Moderator or Helper in {mention(guild, 'apply-for-staff')}",
+        "😎 **Our own emojis** — " + " ".join(str(e) for e in guild.emojis[:12]),
+    ]))
 
 
 def features_embed(guild):
@@ -332,7 +364,7 @@ async def update_stats(guild):
 
 # ---------------------------------------------------------------- temp voice rooms
 async def on_voice(member, before, after):
-    if after.channel and after.channel.name == layout.CREATE_ROOM:
+    if after.channel and layout.canonical(after.channel.name) == layout.CREATE_ROOM:
         ow = dict(after.channel.overwrites)
         ow[member] = discord.PermissionOverwrite(view_channel=True, connect=True, speak=True, manage_channels=True,
                                                  move_members=True, mute_members=True)
@@ -365,9 +397,9 @@ async def cleanup_rooms(guild):
 # ---------------------------------------------------------------- tickets
 def ticket_embed():
     return embed("Need help? Open a private ticket 🎫",
-                 "Press the button and describe the problem. A private thread opens where only you and the team "
-                 "can see it — with instant suggestions from the FAQ.\n\nFor quick questions, "
-                 "#install-help and #hardware-and-drivers are faster.")
+                 "Press the button, choose the type and describe it. A private thread opens where only you and the "
+                 "team can see it.\n\n" + "\n".join(f"{e} **{l}** — {d}" for e, l, d in staff.TICKET_TYPES.values()) +
+                 "\n\nFor quick questions, `/ask` or #install-help are faster.")
 
 
 def faq_suggestions(text):
@@ -376,28 +408,39 @@ def faq_suggestions(text):
     return [k for k, s in sorted(scores.items(), key=lambda kv: -kv[1]) if s][:3]
 
 
-class TicketModal(discord.ui.Modal, title="Open a support ticket"):
+class TicketModal(discord.ui.Modal):
     topic = discord.ui.TextInput(label="Topic", placeholder="Wi-Fi does not work after installing", max_length=80)
-    details = discord.ui.TextInput(label="What happened?", style=discord.TextStyle.paragraph, max_length=1500,
-                                   placeholder="What you did, what you expected, what happened instead")
-    hardware = discord.ui.TextInput(label="Hardware (optional)", required=False, max_length=200,
-                                    placeholder="Laptop model / CPU / GPU / Wi-Fi card")
+    details = discord.ui.TextInput(label="Details", style=discord.TextStyle.paragraph, max_length=1500,
+                                   placeholder="What happened, what you expected, links or message IDs")
+    hardware = discord.ui.TextInput(label="Hardware (for technical problems, optional)", required=False,
+                                    max_length=200, placeholder="Laptop model / CPU / GPU / Wi-Fi card")
+
+    def __init__(self, kind="support"):
+        self.kind = kind
+        emoji, label, _d = staff.TICKET_TYPES[kind]
+        super().__init__(title=f"{emoji} {label}"[:45])
+        if kind != "support":
+            self.remove_item(self.hardware)
 
     async def on_submit(self, inter: discord.Interaction):
         ch = channel(inter.guild, "help-desk")
-        thread = await ch.create_thread(name=f"🎫 {inter.user.display_name} — {self.topic.value}"[:100],
+        emoji = staff.TICKET_TYPES[self.kind][0]
+        thread = await ch.create_thread(name=f"{emoji} {inter.user.display_name} — {self.topic.value}"[:100],
                                         type=discord.ChannelType.private_thread, invitable=False,
                                         reason="support ticket")
         await thread.add_user(inter.user)
         e = embed(f"🎫 {self.topic.value}", self.details.value)
         e.set_author(name=inter.user.display_name, icon_url=inter.user.display_avatar.url)
-        if self.hardware.value:
+        if self.kind == "support" and self.hardware.value:
             e.add_field(name="Hardware", value=self.hardware.value, inline=False)
-        for k in faq_suggestions(f"{self.topic.value} {self.details.value} {self.hardware.value}"):
-            q, a = layout.FAQ[k]
-            e.add_field(name=f"💡 Maybe this helps: {q}", value=a[:1024], inline=False)
-        staff = " ".join(r.mention for r in (role(inter.guild, n) for n in layout.STAFF_ROLES) if r)
-        await thread.send(content=f"{inter.user.mention} {staff}", embed=e, view=TicketControls(),
+        e.add_field(name="Type", value=" ".join(staff.TICKET_TYPES[self.kind][:2]), inline=False)
+        if self.kind == "support":
+            for k in faq_suggestions(f"{self.topic.value} {self.details.value} {self.hardware.value}"):
+                q, a = layout.FAQ[k]
+                e.add_field(name=f"💡 Maybe this helps: {q}", value=a[:1024], inline=False)
+        team = layout.MOD_ROLES if self.kind == "support" else {"Moderator", "Magma Team"}
+        pings = " ".join(r.mention for r in (role(inter.guild, n) for n in team) if r)
+        await thread.send(content=f"{inter.user.mention} {pings}", embed=e, view=TicketControls(),
                           allowed_mentions=discord.AllowedMentions(users=True, roles=True))
         await inter.response.send_message(f"Your ticket is open: {thread.mention}", ephemeral=True)
 
@@ -409,7 +452,7 @@ class TicketPanel(discord.ui.View):
     @discord.ui.button(label="Open a support ticket", emoji="🎫", style=discord.ButtonStyle.primary,
                        custom_id="magma:ticket:open")
     async def open(self, inter, _b):
-        await inter.response.send_modal(TicketModal())
+        await inter.response.send_message("What is your ticket about?", view=staff.ticket_type_view(), ephemeral=True)
 
 
 class TicketControls(discord.ui.View):
@@ -569,11 +612,21 @@ async def post_tip(guild):
     await ch.send(embed=embed("💡 Magma tip of the day", tip_of_today()))
 
 
+async def post_daily_ctf(guild):
+    ch = channel(guild, "ctf")
+    key = f"ctfpost:{guild.id}"
+    today = datetime.date.today().isoformat()
+    if ch is None or store.get(key) == today:
+        return
+    store.put(key, today)
+    await ch.send(embed=games.ctf_embed(), view=games.CTFView())
+
+
 async def periodic(bot):
     """Called from the Magma bot's 10-minute loop."""
     await refresh_sim()
     for g in bot.guilds:
-        for job in (post_commits, post_tip, update_stats):
+        for job in (post_commits, post_tip, update_stats, post_daily_ctf):
             try:
                 await job(g)
             except Exception:  # noqa: BLE001
@@ -663,8 +716,32 @@ class QuizView(discord.ui.View):
 
 # ================================================================= commands
 
-def register(bot):
+def register(bot, with_music=True):
     tree = bot.tree
+    games.register(bot)
+    if with_music:
+        music.register(bot)
+
+    @tree.command(description="Ask Magma AI anything")
+    @app_commands.describe(question="your question, in any language")
+    async def ask(inter: discord.Interaction, question: str):
+        await inter.response.defer(thinking=True)
+        text = await ai.answer(inter.user, question, getattr(inter.channel, "name", ""))
+        parts = ai.chunks(f"> {question[:300]}\n\n{text}")
+        await inter.followup.send(parts[0])
+        for p in parts[1:]:
+            await inter.followup.send(p)
+
+    @tree.command(description="Magma Academy: open a free course")
+    async def course(inter: discord.Interaction):
+        v = discord.ui.View(timeout=600)
+        v.add_item(courses.CourseSelect())
+        await inter.response.send_message(embed=courses.academy_embed(), view=v, ephemeral=True)
+
+    @tree.command(description="Your progress in Magma Academy")
+    async def progress(inter: discord.Interaction, member: discord.Member = None):
+        await inter.response.send_message(embed=courses.progress_embed(inter.guild, member or inter.user),
+                                          ephemeral=member is None)
 
     @tree.command(name="try", description="Try Magma Linux: a simulated Magma Terminal (only you see it)")
     @app_commands.describe(public="Show it to everyone in this channel")

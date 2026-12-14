@@ -1,16 +1,25 @@
 """Blueprint of the Magma Linux Discord server, applied by the Magma bot.
 
 The bot creates whatever is missing and never deletes anything, so running
-the setup again is safe (it also fixes permissions that drifted).
+the setup again is safe (it also fixes permissions and names that drifted).
+Channels are looked up by their plain name ("general"); the emoji prefix
+("💬・general") is only decoration, see canonical().
 """
+import re
+
 ORANGE = 0xFF6A00
 GOLD = 0xFFB020
 
-# name: (colour, hoisted, mentionable)
+# name: (colour, hoisted, mentionable) — highest first
 STAFF_ROLES = {
+    "👑 Owner": (0xFFD24A, True, False),
+    "🛠️ Admin": (0xFF3B3B, True, False),
     "Magma Team": (ORANGE, True, False),
     "Moderator": (GOLD, True, True),
+    "🎧 Helper": (0x5FD35F, True, True),
 }
+ADMIN_ROLES = {"👑 Owner", "🛠️ Admin", "Magma Team"}       # get the Administrator permission
+MOD_ROLES = {"Moderator", "🎧 Helper"}                      # pinged on tickets
 MEMBER_ROLE = "Member"
 SELF_ROLES = {
     # name: (emoji, description)
@@ -20,6 +29,16 @@ SELF_ROLES = {
     "Ricer": ("🎨", "Desktop customization and wallpapers"),
     "Developer": ("🛠️", "Building Magma and its apps"),
     "Release pings": ("🔔", "Get pinged on new releases"),
+    "Game night": ("🕹️", "Get pinged for trivia and game events"),
+}
+# language roles unlock the matching channel in 🌍 INTERNATIONAL
+LANGUAGES = {
+    "🇬🇧 English": ("english", "English chat"),
+    "🇪🇸 Español": ("español", "Comunidad hispanohablante"),
+    "🇫🇷 Français": ("français", "Communauté francophone"),
+    "🇩🇪 Deutsch": ("deutsch", "Deutschsprachige Community"),
+    "🇧🇷 Português": ("português", "Comunidade lusófona"),
+    "🇮🇹 Italiano": ("italiano", "Comunità italiana"),
 }
 
 # Each channel: (name, kind, topic, mode)
@@ -29,12 +48,14 @@ SELF_ROLES = {
 #         "member"   verified members read and write
 #         "readonly" members read, staff/bots write
 #         "staff"    staff only
+#         "lang:<role>" members with that language role
+CREATE_ROOM = "Create a room"
 CATEGORIES = [
     ("🌋 START HERE", [
         ("welcome", "text", "Welcome to Magma Linux — start here", "info"),
         ("rules", "text", "Server rules", "info"),
         ("verify", "text", "Accept the rules to unlock the server", "public"),
-        ("roles", "text", "Pick your roles", "readonly"),
+        ("roles", "text", "Pick your roles and languages", "readonly"),
         ("announcements", "announcement", "News about Magma Linux", "readonly"),
         ("releases", "text", "New ISO releases (posted automatically)", "readonly"),
         ("package-updates", "text", "Updates to the signed [magma] repository (automatic)", "readonly"),
@@ -43,17 +64,35 @@ CATEGORIES = [
         ("general", "text", "Talk about anything Magma", "member"),
         ("introductions", "text", "Say hi and show your setup", "member"),
         ("showcase", "text", "Screenshots, rices and wallpapers — 🔥 the best ones", "member"),
+        ("memes", "text", "Linux memes (keep them kind)", "member"),
+        ("off-topic", "text", "Everything else", "member"),
         ("hall-of-lava", "text", "Messages that got 🔥🔥🔥 from the community", "readonly"),
         ("try-magma", "text", "Try Magma Linux right here: /try opens a simulated Magma Terminal", "member"),
-        ("off-topic", "text", "Everything else", "member"),
-        ("español", "text", "Comunidad hispanohablante", "member"),
+    ]),
+    ("🌍 INTERNATIONAL", [(ch, "text", topic, f"lang:{role}") for role, (ch, topic) in LANGUAGES.items()]),
+    ("🤖 MAGMA AI", [
+        ("ask-ai", "text", "Ask Magma AI anything — just type your question here, or use /ask anywhere", "member"),
+    ]),
+    ("🎓 ACADEMY", [
+        ("academy", "text", "Free interactive courses — pick one below", "readonly"),
+        ("linux-course", "text", "Linux Basics — questions and help", "member"),
+        ("cybersecurity-course", "text", "Ethical Cybersecurity — questions and help", "member"),
+        ("programming-course", "text", "Programming with Python — questions and help", "member"),
+        ("ai-course", "text", "AI Fundamentals — questions and help", "member"),
+        ("networking-course", "text", "Networking Essentials — questions and help", "member"),
+        ("graduates", "text", "Certificates of everyone who finished a course 🎓", "readonly"),
+    ]),
+    ("🎮 GAMES", [
+        ("games", "text", "Trivia, Commandle, daily CTF, type races — /trivia /commandle /ctf /typerace", "member"),
+        ("counting", "text", "Count up one by one. Same person twice or a wrong number resets it!", "member"),
     ]),
     ("🛠️ SUPPORT", [
         ("install-help", "text", "Installer, partitions, boot and drivers", "member"),
         ("hardware-and-drivers", "text", "GPUs, Wi-Fi, laptops", "member"),
         ("android-and-windows", "text", "Waydroid, Wine, Proton and the Windows VM", "member"),
         ("gaming", "text", "Steam, Proton, GameMode, Vesper", "member"),
-        ("help-desk", "text", "Open a private support ticket — press the button", "readonly"),
+        ("help-desk", "text", "Open a private ticket — support, reports, partnerships", "readonly"),
+        ("apply-for-staff", "text", "Want to help run Magma? Apply here", "readonly"),
         ("faq", "text", "Answers to common questions — try /faq", "readonly"),
     ]),
     ("🛡️ SECURITY", [
@@ -69,21 +108,57 @@ CATEGORIES = [
     ("⛏️ VESPER", [
         ("vesper-minecraft", "text", "The Vesper Minecraft launcher", "member"),
     ]),
+    ("🎧 MAGMA FM", [
+        ("music", "text", "Music & podcasts: /radio /podcast /play — join a room below first", "member"),
+        ("Radio", "voice", None, "member"),
+        ("Podcasts", "voice", None, "member"),
+    ]),
     ("🔊 VOICE", [
-        (CREATE_ROOM := "➕ Create a room", "voice", None, "member"),
+        (CREATE_ROOM, "voice", None, "member"),
         ("Lounge", "voice", None, "member"),
         ("Gaming", "voice", None, "member"),
         ("Support", "voice", None, "member"),
     ]),
     ("🔒 STAFF", [
         ("staff-chat", "text", "Team and moderators", "staff"),
+        ("applications", "text", "Staff applications — accept or reject", "staff"),
         ("mod-log", "text", "Magma Sentinel logs", "staff"),
     ]),
 ]
 
+# decoration shown in front of each channel name
+EMOJI = {
+    "welcome": "👋", "rules": "📜", "verify": "✅", "roles": "🎭", "announcements": "📢", "releases": "🚀",
+    "package-updates": "📦", "general": "💬", "introductions": "🙋", "showcase": "📸", "memes": "😂",
+    "off-topic": "🎲", "hall-of-lava": "🏆", "try-magma": "🖥️", "english": "🇬🇧", "español": "🇪🇸",
+    "français": "🇫🇷", "deutsch": "🇩🇪", "português": "🇧🇷", "italiano": "🇮🇹", "ask-ai": "🤖",
+    "academy": "🎓", "linux-course": "🐧", "cybersecurity-course": "🛡️", "programming-course": "🐍",
+    "ai-course": "🧠", "networking-course": "🌐", "graduates": "📜", "games": "🎮", "counting": "🔢",
+    "install-help": "💿", "hardware-and-drivers": "🔧", "android-and-windows": "🤖", "gaming": "🕹️",
+    "help-desk": "🎫", "apply-for-staff": "📝", "faq": "❓", "opsec-privacy": "🕵️", "cybersecurity": "🛡️",
+    "ctf": "🚩", "magma-dev": "🧪", "bug-reports": "🐞", "feature-requests": "💡", "vesper-minecraft": "⛏️",
+    "music": "🎧", "Radio": "📻", "Podcasts": "🎙️", CREATE_ROOM: "➕", "Lounge": "🛋️", "Gaming": "🎮",
+    "Support": "🆘", "staff-chat": "💼", "applications": "📥", "mod-log": "📋",
+}
+
+
+def display(name, kind):
+    e = EMOJI.get(name)
+    if not e:
+        return name
+    return f"{e} {name}" if kind == "voice" else f"{e}・{name}"
+
+
+def canonical(name):
+    """'💬・general' -> 'general', '➕ Create a room' -> 'Create a room'."""
+    if "・" in name:
+        return name.split("・", 1)[1]
+    return re.sub(r"^[^\w]+\s+", "", name)
+
+
 RULES = [
     "**Be kind.** No harassment, hate speech, slurs or personal attacks.",
-    "**English in most channels**, Spanish welcome in #español.",
+    "**English in most channels**; other languages in 🌍 INTERNATIONAL (pick yours in #roles).",
     "**Stay legal and ethical.** Security talk is about your own systems, CTFs and authorised tests only. "
     "No malware, no doxxing, no attacks on others.",
     "**No piracy.** No cracked software, keys or paid content.",
@@ -166,4 +241,6 @@ TIPS = [
     "`fastfetch` in Magma Terminal shows the lava block logo. Show off your setup in #showcase!",
     "Old laptop? `sudo magma-mode enable lite` turns off effects and indexing.",
     "Magma's repo is GPG-signed and mirrored on Fly.io — updates keep working if GitHub is down.",
+    "Learn something new: the 🎓 ACADEMY has free Linux, security, Python, AI and networking courses.",
+    "Stuck? `/ask` gets you an answer from Magma AI in seconds.",
 ]

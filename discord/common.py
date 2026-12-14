@@ -52,7 +52,12 @@ def embed(title, description=None, colour=ORANGE, url=None):
 
 
 def channel(guild, name):
-    return discord.utils.get(guild.channels, name=name)
+    """Find a channel by its plain name, ignoring the emoji decoration ('💬・general')."""
+    want = layout.canonical(name)
+    for c in guild.channels:
+        if not isinstance(c, discord.CategoryChannel) and layout.canonical(c.name) == want:
+            return c
+    return None
 
 
 def role(guild, name):
