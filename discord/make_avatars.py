@@ -205,5 +205,98 @@ def main():
         print("wrote", OUT / f"{name}.png")
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--banners" not in sys.argv:
     main()
+
+
+# ------------------------------------------------------------------ profile banners (680x240)
+
+BW, BH = 680, 240
+
+
+def _font(style, size):
+    from PIL import ImageFont
+    for i in range(40):
+        try:
+            f = ImageFont.truetype("/usr/share/fonts/inter/Inter.ttc", size, index=i)
+        except OSError:
+            break
+        if f.getname() == ("Inter", style):
+            return f
+    return ImageFont.load_default()
+
+
+def banner_frame(frame, title, subtitle, lines, character, accent=(255, 106, 0)):
+    """One banner frame: animated pixel-lava floor, text left, character right.
+    The bottom-left corner is kept calm because Discord puts the avatar there."""
+    im = Image.new("RGBA", (BW, BH), (14, 9, 7, 255))
+    # lava floor of magma tiles, brighter towards the bottom right
+    tile = 40
+    for j in range(BH // tile + 1):
+        for i in range(BW // tile + 1):
+            t = pixel.image((frame + i * 2 + j * 3) % pixel.FRAMES, 1).resize((tile, tile), Image.NEAREST).convert("RGBA")
+            strength = max(0.0, min(1.0, (j / (BH / tile)) * 0.9 + (i / (BW / tile)) * 0.35 - 0.25))
+            t.putalpha(int(255 * 0.55 * strength))
+            im.alpha_composite(t, (i * tile, j * tile))
+    # dark gradient on the left so the text stays readable, and a soft glow behind the character
+    shade = Image.new("RGBA", (BW, BH), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shade)
+    for x in range(BW):
+        a = int(235 * max(0.0, 1 - x / (BW * 0.62)))
+        sd.line([(x, 0), (x, BH)], fill=(12, 8, 6, a))
+    im.alpha_composite(shade)
+    glow = Image.new("RGBA", (BW, BH), (0, 0, 0, 0))
+    ImageDraw.Draw(glow).ellipse((BW - 250, 10, BW - 20, BH - 10), fill=accent + (120,))
+    im.alpha_composite(glow.filter(ImageFilter.GaussianBlur(40)))
+    # character on the right
+    side = 176
+    ch = character.copy()
+    ch.thumbnail((side, side), Image.NEAREST)
+    im.alpha_composite(ch, (BW - 200 - (ch.width - side) // 2, (BH - ch.height) // 2))
+    # text
+    d = ImageDraw.Draw(im)
+    d.text((26, 22), title, font=_font("Black", 44), fill=(240, 230, 224, 255))
+    d.text((28, 74), subtitle, font=_font("SemiBold", 17), fill=accent + (255,))
+    for k, line in enumerate(lines):
+        d.text((28, 116 + k * 22), line, font=_font("Regular", 15), fill=(216, 203, 196, 255))
+    d.rectangle((28, 103, 28 + 56, 106), fill=accent + (255,))
+    return im.convert("RGB")
+
+
+def character_from_avatar(avatar_fn):
+    """Cut the subject out of the 512px avatar (drop the background)."""
+    full = avatar_fn()
+    bg = background()
+    diff = Image.new("L", full.size, 0)
+    fp, bp = full.load(), bg.load()
+    dp = diff.load()
+    for y in range(S):
+        for x in range(S):
+            a, b = fp[x, y], bp[x, y]
+            dp[x, y] = 255 if sum(abs(a[c] - b[c]) for c in range(3)) > 40 else 0
+    diff = diff.filter(ImageFilter.MaxFilter(3))
+    sub = Image.new("RGBA", full.size, (0, 0, 0, 0))
+    sub.paste(full, (0, 0), diff)
+    return sub.crop(sub.getbbox())
+
+
+def banners():
+    specs = {
+        "magma": ("MAGMA", "Magma Linux community bot",
+                  ["Builds the server · posts releases", "/download  /status  /store  /faq"],
+                  magma_bot, (255, 106, 0)),
+        "magma-sentinel": ("SENTINEL", "Magma Linux guardian",
+                           ["Verification · anti-spam · anti-raid", "Keeps the Magma server safe"],
+                           sentinel, (255, 176, 32)),
+    }
+    for name, (title, sub, lines, fn, accent) in specs.items():
+        char = character_from_avatar(fn)
+        frames = [banner_frame(f, title, sub, lines, char, accent) for f in range(pixel.FRAMES)]
+        frames[0].save(OUT / f"{name}-banner.png")
+        frames[0].save(OUT / f"{name}-banner.gif", save_all=True, append_images=frames[1:],
+                       duration=120, loop=0, optimize=True)
+        print("wrote", OUT / f"{name}-banner.png", "+ .gif")
+
+
+if __name__ == "__main__" and "--banners" in sys.argv:
+    banners()
