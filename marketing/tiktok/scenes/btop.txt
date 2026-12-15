@@ -1,0 +1,10 @@
+# btop system monitor + RAM
+fast clear\n
+sleep 0.6
+type btop\n
+sleep 8
+key q
+sleep 0.8
+fast clear\n
+type free -h\n
+sleep 3

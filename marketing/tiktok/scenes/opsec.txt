@@ -1,0 +1,32 @@
+# Privacy: OPSEC status, Tor mode on with one command, Tor check, status again
+key super+q
+sleep 0.7
+key super+q
+sleep 0.7
+key super+q
+sleep 0.9
+key super+t
+sleep 0.8
+key super+Return
+sleep 2.0
+key super+Up
+sleep 1.0
+key ctrl+=
+sleep 0.2
+key ctrl+=
+sleep 0.2
+key ctrl+=
+sleep 0.5
+fast clear\n
+sleep 0.8
+type magma-opsec status\n
+sleep 4.0
+type sudo magma-opsec anon on\n
+sleep 1.8
+fast magmatest123\n
+waitcmd 120 test -e /run/magma/anon
+sleep 2.5
+type magma-opsec anon status\n
+sleep 14
+type magma-opsec status\n
+sleep 5

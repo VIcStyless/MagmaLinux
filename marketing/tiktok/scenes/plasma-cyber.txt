@@ -1,0 +1,29 @@
+# Plasma: Security Tools menu, then a quick nmap scan of Nmap's public test host
+move 640 420 0.5
+sleep 1.0
+move 31 779 0.8
+click
+sleep 1.6
+move 95 539 0.7
+click
+sleep 1.6
+move 440 430 0.7
+sleep 0.4
+scroll -3
+sleep 1.0
+scroll -3
+sleep 1.0
+scroll -3
+sleep 1.2
+key escape
+sleep 0.8
+move 171 772 0.7
+click
+sleep 2.5
+key ctrl+=
+key ctrl+=
+sleep 0.4
+type nmap -F scanme.nmap.org\n
+waitcmd 60 pgrep -x nmap
+waitcmd 90 sh -c '! pgrep -x nmap'
+sleep 3.0

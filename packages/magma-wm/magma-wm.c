@@ -143,6 +143,7 @@ struct output {
 	struct wlr_scene_output *scene_output;
 	struct wlr_box full, usable;
 	struct wlr_scene_rect *lock_bg;
+	struct wl_event_source *retry;   /* re-schedules a frame after a failed commit */
 	struct wl_listener frame, request_state, destroy;
 };
 
@@ -202,6 +203,7 @@ struct layer {
 
 struct popup {
 	struct wlr_xdg_popup *xdg_popup;
+	struct wlr_scene_tree *parent_tree;
 	struct wl_listener commit, destroy;
 };
 
@@ -856,6 +858,17 @@ static void view_mapped(struct view *v) {
 	bool x11_positioned = v->type == VIEW_X11 && (v->xsurface->x != 0 || v->xsurface->y != 0);
 	if (x11_positioned) {
 		v->x = v->xsurface->x; v->y = v->xsurface->y;
+		/* keep the title bar out from under the panels (Wine places windows at 0,0) */
+		if (o) {
+			struct wlr_box u = o->usable;
+			int nx = v->x, ny = v->y;
+			if (nx - deco_side(v) < u.x) nx = u.x + deco_side(v);
+			if (ny - deco_top(v) < u.y) ny = u.y + deco_top(v);
+			if (nx != v->x || ny != v->y) {
+				v->x = nx; v->y = ny;
+				wlr_xwayland_surface_configure(v->xsurface, v->x, v->y, v->w, v->h);
+			}
+		}
 		view_place_tree(v);
 	} else if (o) {
 		/* clamp very large windows to the usable area */
@@ -1147,8 +1160,7 @@ static void popup_commit(struct wl_listener *l, void *data) {
 	struct popup *p = wl_container_of(l, p, commit);
 	if (!p->xdg_popup->base->initial_commit) return;
 	/* keep menus on screen */
-	struct wlr_xdg_surface *parent = wlr_xdg_surface_try_from_wlr_surface(p->xdg_popup->parent);
-	struct wlr_scene_tree *ptree = parent ? parent->data : NULL;
+	struct wlr_scene_tree *ptree = p->parent_tree;
 	if (ptree) {
 		int lx, ly;
 		wlr_scene_node_coords(&ptree->node, &lx, &ly);
@@ -1169,24 +1181,29 @@ static void popup_destroy(struct wl_listener *l, void *data) {
 	free(p);
 }
 
-static void new_xdg_popup(struct wl_listener *l, void *data) {
-	struct wlr_xdg_popup *xp = data;
+static void popup_track(struct wlr_xdg_popup *xp, struct wlr_scene_tree *parent_tree) {
 	struct popup *p = xcalloc(1, sizeof *p);
 	p->xdg_popup = xp;
-	struct wlr_xdg_surface *parent = wlr_xdg_surface_try_from_wlr_surface(xp->parent);
-	struct wlr_scene_tree *parent_tree = NULL;
-	if (parent) {
-		parent_tree = parent->data;
-	} else {
-		struct wlr_layer_surface_v1 *ls = wlr_layer_surface_v1_try_from_wlr_surface(xp->parent);
-		if (ls && ls->data) parent_tree = ((struct layer *)ls->data)->popups;
-	}
-	if (!parent_tree) { free(p); return; }
+	p->parent_tree = parent_tree;
 	xp->base->data = wlr_scene_xdg_surface_create(parent_tree, xp->base);
 	p->commit.notify = popup_commit;
 	wl_signal_add(&xp->base->surface->events.commit, &p->commit);
 	p->destroy.notify = popup_destroy;
 	wl_signal_add(&xp->events.destroy, &p->destroy);
+}
+
+static void new_xdg_popup(struct wl_listener *l, void *data) {
+	struct wlr_xdg_popup *xp = data;
+	/* Popups of layer surfaces (bar/dock tooltips and menus) are created without a parent;
+	 * the parent is set later by zwlr_layer_surface_v1.get_popup -> layer_new_popup. */
+	if (!xp->parent) return;
+	struct wlr_xdg_surface *parent = wlr_xdg_surface_try_from_wlr_surface(xp->parent);
+	struct wlr_scene_tree *parent_tree = parent ? parent->data : NULL;
+	if (!parent_tree) {
+		struct wlr_layer_surface_v1 *ls = wlr_layer_surface_v1_try_from_wlr_surface(xp->parent);
+		if (ls && ls->data) parent_tree = ((struct layer *)ls->data)->popups;
+	}
+	if (parent_tree) popup_track(xp, parent_tree);
 }
 
 /* ---- xwayland */
@@ -1537,8 +1554,9 @@ static void layer_destroy(struct wl_listener *l, void *data) {
 }
 
 static void layer_new_popup(struct wl_listener *l, void *data) {
-	/* handled by new_xdg_popup through layer->popups */
-	(void)l; (void)data;
+	struct layer *L = wl_container_of(l, L, new_popup);
+	struct wlr_xdg_popup *xp = data;
+	if (!xp->base->data) popup_track(xp, L->popups);
 }
 
 static void new_layer_surface(struct wl_listener *l, void *data) {
@@ -1656,10 +1674,21 @@ static void update_output_config(struct server *s) {
 	wlr_output_manager_v1_set_configuration(s->output_mgr, cfg);
 }
 
+static int output_retry(void *data) {
+	struct output *o = data;
+	wlr_output_schedule_frame(o->wlr_output);
+	return 0;
+}
+
 static void output_frame(struct wl_listener *l, void *data) {
 	struct output *o = wl_container_of(l, o, frame);
 	struct wlr_scene_output *so = wlr_scene_get_scene_output(o->server->scene, o->wlr_output);
-	wlr_scene_output_commit(so, NULL);
+	if (!wlr_scene_output_commit(so, NULL)) {
+		/* e.g. EBUSY from the kernel (seen with vmwgfx): retry shortly instead of waiting
+		 * for new damage, so the screen never stays frozen on the last frame */
+		if (!o->retry) o->retry = wl_event_loop_add_timer(o->server->loop, output_retry, o);
+		if (o->retry) wl_event_source_timer_update(o->retry, 8);
+	}
 	struct timespec now;
 	clock_gettime(CLOCK_MONOTONIC, &now);
 	wlr_scene_output_send_frame_done(so, &now);
@@ -1679,9 +1708,10 @@ static void output_destroy(struct wl_listener *l, void *data) {
 	wl_list_remove(&o->request_state.link);
 	wl_list_remove(&o->destroy.link);
 	wl_list_remove(&o->link);
+	if (o->retry) wl_event_source_remove(o->retry);
 	struct layer *L;
 	wl_list_for_each(L, &s->layers, link) if (L->output == o) L->output = NULL;
-	wlr_scene_node_destroy(&o->lock_bg->node);
+	if (o->lock_bg) wlr_scene_node_destroy(&o->lock_bg->node);
 	free(o);
 	update_output_config(s);
 }
@@ -2937,7 +2967,25 @@ int main(int argc, char **argv) {
 
 	if (s.ipc_fd > 0) { close(s.ipc_fd); unlink(s.ipc_path); }
 	wl_display_destroy_clients(s.display);
-	if (s.xwayland) wlr_xwayland_destroy(s.xwayland);
+	/* wlroots asserts that nobody still listens to an object it destroys: detach first */
+	if (s.xwayland) {
+		wl_list_remove(&s.xwayland_ready.link);
+		wl_list_remove(&s.new_xwayland_surface.link);
+		wlr_xwayland_destroy(s.xwayland);
+	}
+	struct wl_listener *server_listeners[] = {
+		&s.output_layout_change, &s.new_output, &s.output_apply, &s.output_test, &s.power_set_mode,
+		&s.new_xdg_toplevel, &s.new_xdg_popup, &s.new_layer_surface, &s.new_xdg_deco, &s.new_kde_deco,
+		&s.cursor_motion, &s.cursor_motion_abs, &s.cursor_button, &s.cursor_axis, &s.cursor_frame,
+		&s.cursor_shape, &s.new_input, &s.request_cursor, &s.pointer_focus_change,
+		&s.request_set_selection, &s.request_set_primary, &s.request_start_drag, &s.start_drag,
+		&s.new_inhibitor, &s.new_constraint, &s.request_activate, &s.new_lock,
+	};
+	for (size_t i = 0; i < sizeof server_listeners / sizeof *server_listeners; i++)
+		if (server_listeners[i]->link.next) wl_list_remove(&server_listeners[i]->link);
+	/* the scene goes first: outputs destroyed later by the backend must not touch its nodes */
+	struct output *o;
+	wl_list_for_each(o, &s.outputs, link) o->lock_bg = NULL;
 	wlr_scene_node_destroy(&s.scene->tree.node);
 	wlr_xcursor_manager_destroy(s.cursor_mgr);
 	wlr_cursor_destroy(s.cursor);

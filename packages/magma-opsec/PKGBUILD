@@ -1,7 +1,7 @@
 # Maintainer: Magma Linux
 pkgname=magma-opsec
 pkgver=1.0.0
-pkgrel=2
+pkgrel=3
 pkgdesc="Magma Linux operational security: hardening, encrypted DNS, MAC randomization, Tor anonymous mode, VPN kill switch"
 arch=('any')
 license=('GPL-3.0-or-later')

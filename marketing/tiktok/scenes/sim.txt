@@ -1,0 +1,26 @@
+# Web simulator in the browser: open site, boot, terminal commands
+key super+q
+sleep 0.8
+key super+b
+sleep 7
+key super+Up
+sleep 1.2
+key ctrl+l
+sleep 0.4
+type vicstyless.github.io/MagmaLinux/try/
+key Return
+sleep 7
+move 640 553 0.8
+sleep 0.2
+click
+sleep 7
+move 240 513 0.7
+sleep 0.2
+click
+sleep 2.2
+type fastfetch\n
+sleep 3.2
+type magma-opsec status\n
+sleep 3.2
+type sudo magma-opsec anon on\n
+sleep 4.5

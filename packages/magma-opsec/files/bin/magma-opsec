@@ -374,7 +374,8 @@ cmd_status() {
     case $dotmode in
         yes) line "Encrypted DNS" "$(ok "DNS-over-TLS required ($(cmd_dns))")" ;;
         opportunistic) line "Encrypted DNS" "$(meh "DNS-over-TLS when available ($(cmd_dns))")" ;;
-        *) line "Encrypted DNS" "$(bad 'off')" ;;
+        *) if anon_active; then line "Encrypted DNS" "$(ok 'through Tor (anonymous mode)')"
+           else line "Encrypted DNS" "$(bad 'off')"; fi ;;
     esac
 
     if grep -q 'wifi.cloned-mac-address=random' /etc/NetworkManager/conf.d/90-magma-privacy.conf 2>/dev/null; then

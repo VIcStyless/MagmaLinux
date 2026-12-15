@@ -1,0 +1,26 @@
+# Welcome app: pages Modes, Privacy, Desktops, back to Welcome
+move 700 420 0.5
+sleep 1.2
+move 196 263 0.7
+click
+sleep 2.4
+move 560 384 0.8
+sleep 0.8
+move 940 384 0.7
+sleep 0.8
+move 560 546 0.7
+sleep 0.6
+move 940 552 0.6
+sleep 1.0
+move 190 319 0.8
+click
+sleep 2.6
+move 196 375 0.6
+click
+sleep 2.6
+move 196 431 0.6
+click
+sleep 2.0
+move 196 207 0.6
+click
+sleep 1.6

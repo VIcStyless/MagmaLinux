@@ -1,0 +1,7 @@
+# Plasma terminal: nmap scan of scanme.nmap.org (Nmap's official test host)
+fast clear\n
+sleep 0.8
+type nmap -Pn -F scanme.nmap.org\n
+waitcmd 60 pgrep -x nmap
+waitcmd 120 sh -c '! pgrep -x nmap'
+sleep 3.0

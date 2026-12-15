@@ -1,7 +1,7 @@
 # Maintainer: Magma Linux
 pkgname=magma-wm
 pkgver=1.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc="magma-wm: Magma Linux's own Wayland compositor (wlroots) with Magma title bars, workspaces, optional tiling and a JSON IPC"
 arch=('x86_64')
 license=('GPL-3.0-or-later')

@@ -1,0 +1,19 @@
+# lock screen + unlock, then btop
+key super+q
+sleep 1.2
+key super+l
+sleep 3.5
+type magmatest123
+sleep 0.4
+key Return
+sleep 2.2
+key super+Return
+sleep 2.0
+key super+Up
+sleep 1.0
+type btop\n
+sleep 7
+key q
+sleep 0.8
+type free -h\n
+sleep 3

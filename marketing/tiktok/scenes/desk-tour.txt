@@ -1,0 +1,39 @@
+# Magma Desktop tour: close Welcome, launcher, terminal + fastfetch, store, files, tiling, workspaces, keys
+move 700 400 0.5
+sleep 0.8
+move 1152 57 0.7
+sleep 0.2
+click
+sleep 1.6
+key super
+sleep 1.8
+type magma
+sleep 0.9
+move 318 255 0.8
+sleep 0.2
+click
+sleep 1.8
+type fastfetch\n
+sleep 3.4
+move 668 752 0.9
+sleep 0.2
+click
+sleep 3.8
+move 555 752 0.6
+sleep 0.2
+click
+sleep 3.2
+key super+t
+sleep 2.8
+key alt+tab
+sleep 1.4
+key alt+tab
+sleep 1.4
+key super+2
+sleep 1.4
+key super+1
+sleep 1.6
+key super+f1
+sleep 3.0
+key escape
+sleep 1.2

@@ -13,3 +13,7 @@ __pycache__/
 *.pyc
 packages/magma-wm/magma-wm
 packages/magma-wm/*-protocol.h
+
+# TikTok tooling outputs
+marketing/tiktok/music/
+marketing/tiktok/__pycache__/

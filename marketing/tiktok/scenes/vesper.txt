@@ -1,0 +1,11 @@
+# Vesper launcher (Minecraft) preinstalled
+move 724 752 0.8
+sleep 0.4
+click
+sleep 12
+key super+Up
+sleep 2.5
+move 640 400 0.8
+sleep 1.5
+move 900 300 0.8
+sleep 2

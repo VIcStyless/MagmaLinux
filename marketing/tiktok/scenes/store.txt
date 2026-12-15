@@ -1,0 +1,21 @@
+# Magma Store: featured, scroll, Games, Security, search
+move 640 420 0.6
+sleep 1.4
+scroll -4
+sleep 1.4
+scroll 4
+sleep 1.0
+move 52 541 0.8
+click
+sleep 2.6
+move 56 627 0.6
+click
+sleep 2.6
+move 66 197 0.6
+click
+sleep 2.4
+move 1040 105 0.8
+click
+sleep 0.4
+type discord
+sleep 4.5

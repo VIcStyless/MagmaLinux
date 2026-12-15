@@ -1,0 +1,29 @@
+# Hyprland (Magma preset): tiling terminals, rofi, workspaces, keys
+key super+q
+sleep 1.2
+key super+Return
+sleep 2.0
+type fastfetch\n
+sleep 1.8
+key super+Return
+sleep 2.0
+type btop\n
+sleep 2.4
+key super+Return
+sleep 2.0
+type magma-opsec status\n
+sleep 3.0
+key super+d
+sleep 1.6
+type lib
+sleep 1.6
+key escape
+sleep 0.8
+key super+2
+sleep 1.3
+key super+1
+sleep 1.4
+key super+f1
+sleep 2.8
+key escape
+sleep 1.2

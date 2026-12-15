@@ -1,0 +1,13 @@
+# Vesper home
+move 906 499 0.7
+click
+sleep 3
+move 72 177 0.8
+click
+sleep 2.5
+move 78 213 0.6
+click
+sleep 3
+move 68 140 0.6
+click
+sleep 3
