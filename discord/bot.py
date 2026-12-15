@@ -228,6 +228,15 @@ async def build_server(bot, guild, sync=False):
             await owner.add_roles(owner_role, reason="server owner")
         except discord.HTTPException as e:
             log.warning("owner role: %s", e)
+    # co-owners (layout.CO_OWNERS) get the Co-Owner role
+    co_role = role(guild, "👑 Co-Owner")
+    for uid in getattr(layout, "CO_OWNERS", ()):
+        try:
+            m = guild.get_member(uid) or await guild.fetch_member(uid)
+            if co_role and co_role not in m.roles:
+                await m.add_roles(co_role, reason="co-owner")
+        except discord.HTTPException as e:
+            log.warning("co-owner role for %s: %s", uid, e)
 
     # categories and channels (in blueprint order, below the live stats)
     for cat_pos, (cat_name, chans) in enumerate(layout.CATEGORIES, start=1):

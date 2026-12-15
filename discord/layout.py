@@ -13,14 +13,17 @@ GOLD = 0xFFB020
 # name: (colour, hoisted, mentionable) — highest first
 STAFF_ROLES = {
     "👑 Owner": (0xFFD24A, True, False),
+    "👑 Co-Owner": (0xFFC23A, True, False),
     "🛠️ Admin": (0xFF3B3B, True, False),
     "Magma Team": (ORANGE, True, False),
     "Moderator": (GOLD, True, True),
     "🎧 Helper": (0x5FD35F, True, True),
 }
-ADMIN_ROLES = {"👑 Owner", "🛠️ Admin", "Magma Team"}       # get the Administrator permission
+ADMIN_ROLES = {"👑 Owner", "👑 Co-Owner", "🛠️ Admin", "Magma Team"}       # get the Administrator permission
 MOD_ROLES = {"Moderator", "🎧 Helper"}                      # pinged on tickets
 MEMBER_ROLE = "Member"
+# Discord user IDs that always get the Co-Owner role
+CO_OWNERS = {1193259840676560896}
 SELF_ROLES = {
     # name: (emoji, description)
     "Gamer": ("🎮", "Gaming mode, Steam, Proton, Vesper"),
