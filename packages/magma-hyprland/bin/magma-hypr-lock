@@ -1,0 +1,10 @@
+#!/bin/sh
+# Lock the Hyprland (Magma preset) session.
+# hyprlock needs GPU buffer sharing, which virtual GPUs (VirtualBox, VMware) don't offer:
+# in a VM use swaylock (Magma colours via magma-lock when Magma Desktop is installed).
+pidof hyprlock >/dev/null || pidof swaylock >/dev/null && exit 0
+if systemd-detect-virt -q && command -v swaylock >/dev/null; then
+    command -v magma-lock >/dev/null && exec magma-lock
+    exec swaylock -f -c 120a08
+fi
+exec hyprlock

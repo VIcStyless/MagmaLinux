@@ -6,4 +6,6 @@ for d in hypr waybar rofi mako kitty; do
     [ -e "$HOME/.config/$d" ] || cp -r "$src/$d" "$HOME/.config/$d"
 done
 export XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland XDG_SESSION_TYPE=wayland
+# virtual GPU: tell the config to render apps in software (Hyprland itself keeps the GPU)
+systemd-detect-virt -q 2>/dev/null && export MAGMA_VM=1
 exec Hyprland "$@"

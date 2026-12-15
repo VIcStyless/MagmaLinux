@@ -126,6 +126,7 @@
     - xdg-desktop-portal-gtk
     - hyprlock
     - hypridle
+    - swaylock
     - hyprpolkitagent
     - waybar
     - rofi

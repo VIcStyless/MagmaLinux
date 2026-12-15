@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Show the Magma Hyprland keybindings in rofi (SUPER+F1)
-cat <<'KEYS' | rofi -dmenu -i -p "Keybindings" -theme-str 'window { width: 620px; } listview { lines: 18; }' >/dev/null
-SUPER + Return          Terminal (kitty)
+cat <<'KEYS' | rofi -dmenu -i -p "Keybindings" -theme-str 'window { width: 640px; } listview { lines: 12; scrollbar: true; } element-text { font: "monospace 11"; }' >/dev/null
+SUPER + Return          Terminal
 SUPER + D / Space       App launcher
 SUPER + Q               Close window
 SUPER + E               File manager

@@ -1,12 +1,12 @@
 # Maintainer: Magma Linux
 pkgname=magma-hyprland
 pkgver=1.0.0
-pkgrel=4
+pkgrel=5
 pkgdesc="Hyprland (Magma preset): Magma Linux configuration for stock Hyprland — Lua config, waybar, rofi, mako, kitty, hyprlock"
 arch=('any')
 license=('GPL-3.0-or-later')
 depends=('magma-branding')
-optdepends=('hyprland' 'waybar' 'rofi' 'mako' 'kitty' 'swaybg' 'hyprlock' 'hypridle'
+optdepends=('hyprland' 'waybar' 'rofi' 'mako' 'kitty' 'swaybg' 'hyprlock' 'hypridle' 'swaylock: lock screen inside virtual machines'
             'hyprpolkitagent' 'cliphist' 'grim' 'slurp' 'wl-clipboard' 'libnotify'
             'brightnessctl' 'playerctl' 'network-manager-applet' 'pavucontrol')
 backup=('etc/magma/hyprland/overrides.lua')

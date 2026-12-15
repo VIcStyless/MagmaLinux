@@ -45,6 +45,9 @@ hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 hl.env("XDG_SESSION_DESKTOP", "Hyprland")
+-- Virtual machines: virtual GPUs can't share GPU buffers with apps, so apps render in software
+-- (MAGMA_VM is set by the session launcher, magma-hyprland-session)
+if os.getenv("MAGMA_VM") == "1" then hl.env("LIBGL_ALWAYS_SOFTWARE", "1") end
 
 ---------------- LOOK AND FEEL (Magma) ----------------
 hl.config({
@@ -105,11 +108,11 @@ bind(mainMod .. " + D",           run(menu))
 bind(mainMod .. " + Space",       run(menu))
 bind(mainMod .. " + E",           run(fileManager))
 bind(mainMod .. " + B",           run(browser))
-bind(mainMod .. " + L",           run("hyprlock"))
+bind(mainMod .. " + L",           run("magma-hypr-lock"))
 bind(mainMod .. " + C",           run("cliphist list | rofi -dmenu -p clipboard | cliphist decode | wl-copy"))
 bind(mainMod .. " + F1",          run("magma-hypr-keys"))
 bind(mainMod .. " + SHIFT + E",   run("magma-power-menu"))
-bind(mainMod .. " + O",           run("kitty --hold -e magma-opsec status"))
+bind(mainMod .. " + O",           run([[magma-terminal -e bash -c "magma-opsec status; exec bash"]]))
 bind(mainMod .. " + V",           function() return hl.dsp.window.float({ action = "toggle" }) end)
 bind(mainMod .. " + F",           function() return hl.dsp.window.fullscreen() end)
 bind(mainMod .. " + P",           function() return hl.dsp.window.pseudo() end)

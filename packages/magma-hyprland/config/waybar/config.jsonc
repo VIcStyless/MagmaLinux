@@ -25,7 +25,7 @@
         "interval": 15,
         "format": "󰦝 {}",
         "tooltip-format": "OPSEC — click for details (SUPER+O)",
-        "on-click": "kitty --hold -e magma-opsec status"
+        "on-click": "magma-terminal -e bash -c \"magma-opsec status; exec bash\""
     },
     "network": {
         "format-wifi": "  {essid}",

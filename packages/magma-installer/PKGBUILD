@@ -1,7 +1,7 @@
 # Maintainer: Magma Linux
 pkgname=magma-installer
 pkgver=1.0.0
-pkgrel=7
+pkgrel=8
 pkgdesc="Magma Linux installer: Calamares configuration, branding and the magmasetup module (live medium only)"
 arch=('any')
 license=('GPL-3.0-or-later')

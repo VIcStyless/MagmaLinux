@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Magma power menu (rofi)
 choice=$(printf '%s\n' "  Lock" "󰍃  Log out" "󰤄  Suspend" "  Reboot" "⏻  Shut down" \
-    | rofi -dmenu -i -p "Power" -theme-str 'window { width: 280px; } listview { lines: 5; }')
+    | rofi -dmenu -i -p "Power" -theme-str 'window { width: 280px; } listview { lines: 5; scrollbar: false; }')
 case $choice in
-    *Lock) hyprlock ;;
+    *Lock) magma-hypr-lock ;;
     *"Log out") hyprctl dispatch 'hl.dsp.exit()' || loginctl terminate-session "${XDG_SESSION_ID:-}" ;;
     *Suspend) systemctl suspend ;;
     *Reboot) systemctl reboot ;;

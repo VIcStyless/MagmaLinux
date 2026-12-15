@@ -39,4 +39,11 @@ listview { lines: 8; columns: 1; spacing: 4px; margin: 12px 0 0 0; }
 element { padding: 8px 12px; border-radius: 8px; spacing: 10px; }
 element-icon { size: 24px; }
 element selected.normal { background-color: @accent; text-color: #120a08; }
-element-text { text-color: inherit; vertical-align: 0.5; }
+element normal.normal, element alternate.normal,
+element normal.active, element alternate.active { background-color: transparent; text-color: @fg; }
+element normal.urgent, element alternate.urgent { background-color: transparent; text-color: @accent; }
+element selected.active, element selected.urgent { background-color: @accent; text-color: #120a08; }
+element-text, element-icon { background-color: transparent; text-color: inherit; }
+element-text { vertical-align: 0.5; }
+scrollbar { handle-color: @accent; handle-width: 4px; background-color: @bg-alt; border-radius: 4px; }
+message, textbox { background-color: transparent; text-color: @muted; }

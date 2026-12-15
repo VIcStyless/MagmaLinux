@@ -25,7 +25,7 @@ MAGMA = """magma-desktop magma-wm mako swaylock swayidle polkit-gnome xdg-deskto
 xdg-desktop-portal-gtk grim slurp wl-clipboard cliphist libnotify brightnessctl playerctl
 network-manager-applet pavucontrol nwg-look dolphin qt5-wayland qt6-wayland xorg-xwayland sddm""".split()
 
-HYPRLAND = """magma-hyprland hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprlock hypridle
+HYPRLAND = """magma-hyprland hyprland xdg-desktop-portal-hyprland xdg-desktop-portal-gtk hyprlock hypridle swaylock
 hyprpolkitagent waybar rofi mako swaybg kitty grim slurp wl-clipboard cliphist
 libnotify brightnessctl playerctl network-manager-applet pavucontrol nwg-look
 dolphin qt5-wayland qt6-wayland sddm""".split()
