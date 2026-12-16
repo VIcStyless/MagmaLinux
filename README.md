@@ -3,7 +3,7 @@
 <h1 align="center">Magma Linux</h1>
 
 <p align="center"><b>Arch at its core. CachyOS speed in every package. Privacy switched on from the very first boot.</b><br>
-<a href="https://vicstyless.github.io/MagmaLinux/">Website</a> · <a href="https://github.com/VIcStyless/MagmaLinux/releases/latest">Download</a> · <a href="https://vicstyless.github.io/MagmaLinux/#trailer">Trailer</a> · <a href="https://discord.gg/7Z6QDQkqsU">Discord</a></p>
+<a href="https://vicstyless.github.io/MagmaLinux/">Website</a> · <a href="https://github.com/VIcStyless/MagmaLinux/releases/latest">Download</a> · <a href="https://vicstyless.github.io/MagmaLinux/#trailer">Trailer</a> · <a href="https://discord.gg/7Z6QDQkqsU">Discord</a> · <a href="https://www.tiktok.com/@magma.linux">TikTok</a></p>
 
 ![Magma Desktop](docs/assets/screens/magma-desktop.png)
 

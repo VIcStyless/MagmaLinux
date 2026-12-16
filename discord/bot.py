@@ -292,7 +292,7 @@ async def build_server(bot, guild, sync=False):
         log.warning("extras: %s", e)
     await order_roles(guild)
 
-    await post_once(guild, "welcome", "magma:welcome", welcome_embed(guild))
+    await post_once(guild, "welcome", "magma:welcome", welcome_embed(guild), refresh=True)
     await post_once(guild, "rules", "magma:rules", rules_embed())
     await post_once(guild, "roles", "magma:roles", roles_embed(), view=RolePicker(), refresh=sync)
     await post_once(guild, "faq", "magma:faq", faq_embed())
@@ -377,7 +377,8 @@ def welcome_embed(guild):
               "Arch at its core. CachyOS speed in every package. Privacy switched on from the very first boot.\n\n"
               f"1. Read {mention(guild, 'rules')}\n2. Press **I accept** in {mention(guild, 'verify')}\n"
               f"3. Pick your roles in {mention(guild, 'roles')}\n\n"
-              f"**Download:** `/download` · **Website:** {SITE}\n**Source:** https://github.com/{REPO}")
+              f"**Download:** `/download` · **Website:** {SITE}\n**Source:** https://github.com/{REPO}"
+              "\n**TikTok:** https://www.tiktok.com/@magma.linux")
     e.set_image(url=f"{SITE}assets/og.png")
     return e
 
@@ -561,6 +562,7 @@ def register_magma_commands(bot):
                   url=SITE)
         e.set_thumbnail(url=ICON_URL)
         e.add_field(name="Website", value=SITE)
+        e.add_field(name="TikTok", value="https://www.tiktok.com/@magma.linux")
         e.add_field(name="Source", value=f"https://github.com/{REPO}")
         await inter.response.send_message(embed=e)
 
